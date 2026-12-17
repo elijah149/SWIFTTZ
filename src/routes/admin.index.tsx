@@ -199,7 +199,7 @@ function AdminDashboard() {
         <h2 id="users-heading" className="font-display text-lg font-semibold">
           {t("Watumiaji kwa jukumu")}
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {userCards.map((card) => (
             <StatCard key={card.label} {...card} loading={loading} />
           ))}
@@ -210,7 +210,7 @@ function AdminDashboard() {
         <h2 id="content-heading" className="font-display text-lg font-semibold">
           {t("Maudhui na maombi")}
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {contentCards.map((card) => (
             <StatCard key={card.label} {...card} loading={loading} />
           ))}

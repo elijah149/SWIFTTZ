@@ -390,11 +390,11 @@ export function NetworkLab({ onGoal }: BuiltinProps) {
             <Icon className="mr-1 h-4 w-4" /> {label}
           </Button>
         ))}
-        <span className="ml-auto flex items-center gap-2">
+        <span className="ml-auto flex min-w-0 max-w-full items-center gap-2">
           <select
             value={scen}
             onChange={(e) => loadScenario(e.target.value as ScenarioId)}
-            className="h-9 rounded-lg border border-border bg-background px-2 text-sm"
+            className="h-9 min-w-0 max-w-full flex-1 truncate rounded-lg border border-border bg-background px-2 text-sm"
             aria-label={t("Zoezi")}
           >
             {SCENARIOS.map((s) => (

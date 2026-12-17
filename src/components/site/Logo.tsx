@@ -40,7 +40,7 @@ export function Logo({ inverted = false }: { inverted?: boolean }) {
           }}
         />
       </span>
-      <Wordmark inverted={inverted} className="text-lg sm:text-xl" />
+      <Wordmark inverted={inverted} className="text-[1.05rem] min-[380px]:text-lg sm:text-xl" />
     </Link>
   );
 }

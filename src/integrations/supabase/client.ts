@@ -4,12 +4,12 @@ import type { Database } from "./types";
 import { brokeredPreviewStorage } from "./previewAuthStorage";
 
 // Read from .env so the same code works with local Supabase (http://127.0.0.1:54321)
-// or a cloud project. Falls back to the original cloud project if .env is missing.
+// or a cloud project. Falls back to the SwiftTech Tz project (oqklzbcagldmcnzvfptc) if .env is missing.
 const SUPABASE_URL: string =
-  import.meta.env["VITE_SUPABASE_URL"] || "https://tesdqmfhnoudojxlrmdj.supabase.co";
+  import.meta.env["VITE_SUPABASE_URL"] || "https://oqklzbcagldmcnzvfptc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY: string =
   import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
-  "sb_publishable_TUkVOwwVLB1VJWwad5rd4w_BzxuHIss";
+  "sb_publishable_eP4MSAn9zqqQZPLko2j0ig_cSz41duG";
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";

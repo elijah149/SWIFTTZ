@@ -154,10 +154,15 @@ export function AdminUsersPage() {
   const changeRole = async () => {
     if (!pendingRole) return;
     setRoleBusy(true);
-    const { error } = await db.rpc("admin_set_user_role", {
-      _user_id: pendingRole.user.id,
-      _role: pendingRole.role,
-    });
+    let error: { message: string } | null = null;
+    try {
+      ({ error } = await db.rpc("admin_set_user_role", {
+        _user_id: pendingRole.user.id,
+        _role: pendingRole.role,
+      }));
+    } catch (err) {
+      error = { message: err instanceof Error ? err.message : String(err) };
+    }
     setRoleBusy(false);
     if (error) {
       toast.error(error.message);
@@ -277,8 +282,8 @@ export function AdminUsersPage() {
         />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <Table>
-            <TableHeader>
+          <Table className="block md:table">
+            <TableHeader className="hidden md:table-header-group">
               <TableRow>
                 <TableHead>{t("Mtumiaji")}</TableHead>
                 <TableHead>{t("Jukumu")}</TableHead>
@@ -287,14 +292,20 @@ export function AdminUsersPage() {
                 <TableHead className="text-right">{t("Vitendo")}</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody className="block md:table-row-group">
               {filtered.map((row) => {
                 const isSelf = row.id === user?.id;
-                const currentRole = row.roles[0] ?? null;
+                const currentRole =
+                  (["admin", "staff", "student"] as const).find((r) => row.roles.includes(r)) ??
+                  row.roles[0] ??
+                  null;
                 const name = row.full_name?.trim() || row.email || t("Bila jina");
                 return (
-                  <TableRow key={row.id}>
-                    <TableCell>
+                  <TableRow
+                    key={row.id}
+                    className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 p-3 md:table-row md:p-0"
+                  >
+                    <TableCell className="col-span-2 p-0 md:p-2">
                       <div className="flex items-center gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground">
                           {name.slice(0, 1).toUpperCase()}
@@ -317,7 +328,7 @@ export function AdminUsersPage() {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="p-0 md:p-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {row.roles.length === 0 ? (
                           <span className="text-xs text-muted-foreground">
@@ -334,14 +345,14 @@ export function AdminUsersPage() {
                         ) : null}
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="p-0 text-right md:p-2 md:text-left">
                       <StatusBadge status={row.is_active ? "active" : "inactive"} />
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
+                    <TableCell className="hidden whitespace-nowrap text-sm text-muted-foreground md:table-cell">
                       {formatDate(row.created_at, language)}
                     </TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap items-center justify-end gap-2">
+                    <TableCell className="col-span-2 p-0 md:p-2">
+                      <div className="flex flex-wrap items-center gap-2 md:justify-end">
                         <Select
                           value={currentRole ?? ""}
                           disabled={isSelf || roleBusy}
@@ -498,8 +509,13 @@ function InviteStaffDialog({
       setForm({ fullName: "", email: "", phone: "", password: "" });
       onCreated();
       onOpenChange(false);
-    } catch {
-      toast.error(t("Imeshindwa kutengeneza akaunti."));
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : "";
+      toast.error(
+        reason
+          ? `${t("Imeshindwa kutengeneza akaunti.")} ${reason}`
+          : t("Imeshindwa kutengeneza akaunti."),
+      );
     } finally {
       setBusy(false);
     }

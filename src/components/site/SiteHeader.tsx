@@ -69,20 +69,22 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-4 sm:px-4">
         <Logo />
         <div className="mx-4 hidden flex-1 lg:block">
           <SiteSearch />
         </div>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
           <LanguageSwitcher />
-          <ThemeToggle />
+          <span className="hidden sm:contents">
+            <ThemeToggle />
+          </span>
           {user && (
             <Button
               asChild
               variant="ghost"
               size="icon"
-              className="relative"
+              className="relative hidden sm:inline-flex"
               aria-label={unread > 0 ? `${t("Ujumbe")} (${unread} ${t("mpya")})` : t("Ujumbe")}
             >
               <Link to="/messages">
@@ -100,6 +102,7 @@ export function SiteHeader() {
               <Button
                 variant="ghost"
                 size="sm"
+                className="relative px-2 sm:px-3"
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 aria-expanded={userMenuOpen}
                 aria-label={t("Menu ya mtumiaji")}
@@ -115,7 +118,10 @@ export function SiteHeader() {
                   <User className="h-5 w-5" />
                 )}
                 <span className="ml-2 hidden max-w-32 truncate sm:inline">{displayName}</span>
-                <ChevronDown className="h-4 w-4" />
+                <ChevronDown className="hidden h-4 w-4 sm:block" />
+                {unread > 0 && (
+                  <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-background sm:hidden" />
+                )}
               </Button>
               {userMenuOpen && (
                 <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-border bg-card p-2 shadow-lg">
@@ -230,8 +236,13 @@ export function SiteHeader() {
           className="animate-fade-up max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border lg:hidden"
           aria-label={t("Menu ya simu")}
         >
-          <div className="mx-auto max-w-7xl px-4 pt-4">
-            <SiteSearch big onDone={() => setOpen(false)} />
+          <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 pt-4">
+            <div className="min-w-0 flex-1">
+              <SiteSearch big onDone={() => setOpen(false)} />
+            </div>
+            <span className="sm:hidden">
+              <ThemeToggle />
+            </span>
           </div>
           <ul className="mx-auto grid max-w-7xl gap-1 p-4 sm:grid-cols-2">
             {navItems.map((n) => (

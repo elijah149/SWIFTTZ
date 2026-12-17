@@ -121,8 +121,16 @@
   --sidebar-accent-foreground: var(--brand-deep);
   --sidebar-border: oklch(0.915 0.012 210);
   --sidebar-ring: var(--brand-green);
-  --gradient-hero: radial-gradient(ellipse at 85% 30%, color-mix(in oklab, var(--brand-green) 38%, transparent), transparent 55%), linear-gradient(135deg, oklch(0.2 0.045 230), var(--brand-deep));
-  --shadow-card: 0 1px 2px color-mix(in oklab, var(--brand-deep) 6%, transparent), 0 12px 32px -18px color-mix(in oklab, var(--brand-deep) 30%, transparent);
+  --gradient-hero:
+    radial-gradient(
+      ellipse at 85% 30%,
+      color-mix(in oklab, var(--brand-green) 38%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(135deg, oklch(0.2 0.045 230), var(--brand-deep));
+  --shadow-card:
+    0 1px 2px color-mix(in oklab, var(--brand-deep) 6%, transparent),
+    0 12px 32px -18px color-mix(in oklab, var(--brand-deep) 30%, transparent);
 }
 
 .dark {
@@ -157,12 +165,32 @@
   --sidebar-accent-foreground: var(--brand-mint);
   --sidebar-border: oklch(1 0 0 / 12%);
   --sidebar-ring: var(--brand-green);
-  --gradient-hero: radial-gradient(ellipse at 85% 30%, color-mix(in oklab, var(--brand-green) 30%, transparent), transparent 55%), oklch(0.14 0.03 230);
+  --gradient-hero:
+    radial-gradient(
+      ellipse at 85% 30%,
+      color-mix(in oklab, var(--brand-green) 30%, transparent),
+      transparent 55%
+    ),
+    oklch(0.14 0.03 230);
 }
 
 @layer base {
   * {
     border-color: var(--color-border);
+  }
+
+  /* iPhone zooms the page when a focused field is smaller than 16px. Phones only. */
+  @media (max-width: 767px) and (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
@@ -194,7 +222,13 @@
   box-shadow: var(--shadow-card);
 }
 @utility circuit-grid {
-  background-image: linear-gradient(color-mix(in oklab, var(--brand-green) 18%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--brand-green) 18%, transparent) 1px, transparent 1px);
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--brand-green) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--brand-green) 18%, transparent) 1px,
+      transparent 1px
+    );
   background-size: 40px 40px;
 }
 
@@ -549,28 +583,122 @@ body {
 }
 
 /* Practice document page (DocLab): restore document typography inside the editor */
-.doc-page h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin: 0.4em 0 0.5em; }
-.doc-page h2 { font-size: 1.3rem; font-weight: 700; line-height: 1.25; margin: 0.9em 0 0.4em; color: #1f3a68; }
-.doc-page h3 { font-size: 1.1rem; font-weight: 600; margin: 0.8em 0 0.3em; }
-.doc-page p, .doc-page div { margin: 0 0 0.7em; }
-.doc-page ul { list-style: disc; padding-left: 1.6em; margin: 0 0 0.8em; }
-.doc-page ol { list-style: decimal; padding-left: 1.6em; margin: 0 0 0.8em; }
-.doc-page table { border-collapse: collapse; margin: 0.6em 0 1em; width: 100%; }
-.doc-page td, .doc-page th { border: 1px solid #94a3b8; padding: 4px 8px; min-width: 60px; }
-.doc-page th { background: #e2e8f0; font-weight: 600; }
-.doc-page .doc-comment { background: #fef3c7; border-bottom: 2px solid #f59e0b; }
-.learn-notes kbd { font-family: ui-monospace, monospace; font-size: 0.8em; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); border-bottom-width: 2px; background: var(--muted); white-space: nowrap; }
-.doc-page ins { background: #dcfce7; color: #166534; text-decoration: underline; }
-.doc-page del { background: #fee2e2; color: #991b1b; text-decoration: line-through; }
-.doc-page .doc-toc { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; margin-bottom: 1em; background: #f8fafc; }
-.doc-page .doc-toc p { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 2px; font-size: 14px; }
-.doc-page .doc-toc p span:first-child { flex: 1; border-bottom: 1px dotted #94a3b8; }
-.doc-page .doc-toc .toc-2 { padding-left: 18px; }
-.doc-page .doc-toc .doc-toc-title { font-weight: 700; display: block; margin-bottom: 6px; }
-.doc-page sup[data-fn] { color: #1d4ed8; font-weight: 600; }
-.doc-page .doc-footnotes { border-top: 1px solid #94a3b8; margin-top: 1.5em; padding-top: 6px; font-size: 12px; color: #475569; }
-.doc-hf:empty::before { content: attr(data-placeholder); color: #94a3b8; }
-.doc-page-no { margin-left: auto; color: #334155; }
+.doc-page h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0.4em 0 0.5em;
+}
+.doc-page h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0.9em 0 0.4em;
+  color: #1f3a68;
+}
+.doc-page h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0.8em 0 0.3em;
+}
+.doc-page p,
+.doc-page div {
+  margin: 0 0 0.7em;
+}
+.doc-page ul {
+  list-style: disc;
+  padding-left: 1.6em;
+  margin: 0 0 0.8em;
+}
+.doc-page ol {
+  list-style: decimal;
+  padding-left: 1.6em;
+  margin: 0 0 0.8em;
+}
+.doc-page table {
+  border-collapse: collapse;
+  margin: 0.6em 0 1em;
+  width: 100%;
+}
+.doc-page td,
+.doc-page th {
+  border: 1px solid #94a3b8;
+  padding: 4px 8px;
+  min-width: 60px;
+}
+.doc-page th {
+  background: #e2e8f0;
+  font-weight: 600;
+}
+.doc-page .doc-comment {
+  background: #fef3c7;
+  border-bottom: 2px solid #f59e0b;
+}
+.learn-notes kbd {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8em;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  background: var(--muted);
+  white-space: nowrap;
+}
+.doc-page ins {
+  background: #dcfce7;
+  color: #166534;
+  text-decoration: underline;
+}
+.doc-page del {
+  background: #fee2e2;
+  color: #991b1b;
+  text-decoration: line-through;
+}
+.doc-page .doc-toc {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 1em;
+  background: #f8fafc;
+}
+.doc-page .doc-toc p {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+.doc-page .doc-toc p span:first-child {
+  flex: 1;
+  border-bottom: 1px dotted #94a3b8;
+}
+.doc-page .doc-toc .toc-2 {
+  padding-left: 18px;
+}
+.doc-page .doc-toc .doc-toc-title {
+  font-weight: 700;
+  display: block;
+  margin-bottom: 6px;
+}
+.doc-page sup[data-fn] {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+.doc-page .doc-footnotes {
+  border-top: 1px solid #94a3b8;
+  margin-top: 1.5em;
+  padding-top: 6px;
+  font-size: 12px;
+  color: #475569;
+}
+.doc-hf:empty::before {
+  content: attr(data-placeholder);
+  color: #94a3b8;
+}
+.doc-page-no {
+  margin-left: auto;
+  color: #334155;
+}
 
 /* Final-exam certificate: print only the certificate, landscape. */
 @media print {
