@@ -1,0 +1,1407 @@
+import {
+  box,
+  calcLab,
+  chapter,
+  designLab,
+  E,
+  KEYS,
+  lesson,
+  matchLab,
+  OL,
+  orderLab,
+  P,
+  Q,
+  TABLE,
+  TIP,
+  txt,
+  UL,
+  WARN,
+} from "@/lib/learn/en";
+import type { LearnCourse } from "@/lib/learn/types";
+
+const SQ = { w: 1080, h: 1080 };
+
+export const graphicDesignCourse: LearnCourse = {
+  slug: "graphic-design-fundamentals",
+  app: "design",
+  title: E("Graphic Design Fundamentals"),
+  tagline: E(
+    "The principles behind every good design: elements, hierarchy, colour, typography, grids, print and branding, with a design tool to practise each idea.",
+  ),
+  chapters: [
+    chapter("Seeing like a designer", "beginner", [
+      lesson(
+        "gd-what",
+        "What graphic design is (and isn't)",
+        7,
+        "Graphic design is visual problem solving: arranging words, images and shapes so a message reaches the right people and makes them act.",
+        [
+          UL(
+            "Design is not decoration. Every choice should help the message.",
+            "Good design is invisible: people understand it without noticing it.",
+            "Main fields: branding, advertising, publishing, packaging, UI/UX, motion, environmental (signs).",
+          ),
+          TABLE(
+            ["Question", "Example answer"],
+            ["Who is it for?", "Students in Dar es Salaam aged 18–25"],
+            ["What must they understand?", "A free Arduino workshop on Saturday"],
+            ["What should they do?", "Register on WhatsApp"],
+            ["Where will they see it?", "WhatsApp status and a notice board"],
+          ),
+          TIP("Before opening any software, write the message in one sentence."),
+        ],
+        [
+          Q(
+            "Graphic design is mainly about…",
+            [
+              "Decoration",
+              "Communicating a message visually",
+              "Using many colours",
+              "Buying software",
+            ],
+            1,
+            "It solves communication problems.",
+          ),
+          Q(
+            "Which is a field of graphic design?",
+            ["Packaging", "Plumbing", "Accounting", "Welding"],
+            0,
+            "Packaging design is a big field.",
+          ),
+          Q(
+            "The first step of any design is…",
+            [
+              "Picking fonts",
+              "Understanding the audience and message",
+              "Choosing a filter",
+              "Printing",
+            ],
+            1,
+            "Know the problem first.",
+          ),
+        ],
+        matchLab(
+          "Sort each job into its design field.",
+          ["Branding", "Packaging", "UI/UX"],
+          [
+            ["Designing a logo and colour palette", "Branding"],
+            ["A juice bottle label", "Packaging"],
+            ["Screens of a mobile banking app", "UI/UX"],
+            ["A brand style guide", "Branding"],
+            ["A box for a phone charger", "Packaging"],
+            ["A website checkout page", "UI/UX"],
+          ],
+          "UI/UX is anything people interact with on a screen.",
+        ),
+      ),
+      lesson(
+        "gd-elements",
+        "The elements of design",
+        8,
+        "Every design is built from a few basic elements. Learn their names and you can describe and fix any design.",
+        [
+          TABLE(
+            ["Element", "What it is", "Example use"],
+            ["Line", "A path between points", "Dividers, arrows, underlines"],
+            ["Shape", "Enclosed area (geometric or organic)", "Buttons, badges, frames"],
+            ["Colour", "Hue, saturation, brightness", "Mood, brand, emphasis"],
+            ["Texture", "Surface feel", "Paper, fabric, grain"],
+            ["Space", "Empty area around and between things", "Breathing room, focus"],
+            ["Form", "3D look", "Shadows, product renders"],
+            ["Type", "Letters and words", "Headlines, body text"],
+          ),
+          TIP(
+            "Most beginner designs have too many elements. Remove one thing and see if it gets better.",
+          ),
+        ],
+        [
+          Q(
+            "Empty area around elements is called…",
+            ["Texture", "Space", "Form", "Line"],
+            1,
+            "Also called white or negative space.",
+          ),
+          Q(
+            "A 3D-looking object uses which element?",
+            ["Form", "Line", "Type", "Space"],
+            0,
+            "Form gives volume.",
+          ),
+          Q(
+            "Which element sets mood most quickly?",
+            ["Colour", "Line", "Grid", "Margin"],
+            0,
+            "Colour has strong emotional effect.",
+          ),
+        ],
+        matchLab(
+          "Name the main element in each example.",
+          ["Line", "Shape", "Space"],
+          [
+            ["An arrow pointing to the price", "Line"],
+            ['A circular "NEW" badge', "Shape"],
+            ["Wide empty area around a luxury logo", "Space"],
+            ["A thin divider between two sections", "Line"],
+            ["A rounded rectangle button", "Shape"],
+            ["Gap between paragraphs", "Space"],
+          ],
+          "Space is what you leave empty.",
+        ),
+      ),
+      lesson(
+        "gd-principles",
+        "Principles of design",
+        9,
+        "Principles describe how elements work together. They are the rules you check when a design feels wrong.",
+        [
+          TABLE(
+            ["Principle", "Meaning"],
+            ["Contrast", "Differences that create interest and readability"],
+            ["Alignment", "Elements line up on shared edges or centres"],
+            ["Repetition", "Repeated styles create unity"],
+            ["Proximity", "Related things sit close together"],
+            ["Balance", "Visual weight is distributed (symmetric or asymmetric)"],
+            ["Emphasis", "One focal point stands out"],
+            ["Movement", "The eye is led through the design"],
+            ["White space", "Empty space gives clarity"],
+          ),
+          P(
+            "A useful memory aid for beginners is C.R.A.P.: Contrast, Repetition, Alignment, Proximity.",
+          ),
+        ],
+        [
+          Q(
+            "C.R.A.P. stands for…",
+            [
+              "Colour, Ratio, Art, Print",
+              "Contrast, Repetition, Alignment, Proximity",
+              "Crop, Rotate, Align, Paste",
+              "None",
+            ],
+            1,
+            "Robin Williams' classic four principles.",
+          ),
+          Q(
+            "Putting the date and time close together uses…",
+            ["Proximity", "Texture", "Movement", "Form"],
+            0,
+            "Related items grouped.",
+          ),
+          Q(
+            "Same heading style on every slide uses…",
+            ["Repetition", "Balance", "Contrast", "Space"],
+            0,
+            "Consistency creates unity.",
+          ),
+        ],
+        designLab(
+          "Apply C.R.A.P.: left-align the 3 text blocks on one edge, keep 70 px margins, and make the title at least 2.5× the smallest text.",
+          { ...SQ, bg: "#fdf6e3" },
+          [
+            txt("t", "Coding Bootcamp", 140, 180, 800, 64, { color: "#0f3d2e", weight: 700 }),
+            txt("d", "Python · HTML · Git", 90, 400, 800, 48, { color: "#1f2937" }),
+            txt("w", "Jan 2027 · DIT", 200, 520, 700, 44, { color: "#1f2937" }),
+          ],
+          [
+            { type: "align", mode: "left", minCount: 3, label: "3 texts share a left edge" },
+            { type: "margin", min: 70, label: "Margins ≥ 70 px" },
+            { type: "hierarchy", ratio: 2.5, label: "Title ≥ 2.5× smallest" },
+          ],
+          'Use "Left 8%" on each text, then raise the title to 120 px.',
+        ),
+      ),
+      lesson(
+        "gd-hierarchy",
+        "Visual hierarchy",
+        9,
+        "Hierarchy is the order in which people notice things. You control it with size, weight, colour, position and space.",
+        [
+          OL(
+            "Level 1: the one thing everyone must see (headline or image).",
+            "Level 2: supporting information (subheading, key benefit).",
+            "Level 3: details (date, address, terms).",
+          ),
+          UL(
+            "Size: bigger = more important (aim for clear jumps, e.g. 1 : 2 : 4).",
+            "Weight: bold attracts the eye.",
+            "Colour: one bright accent on a calm design.",
+            "Position: top-left (or centre) is read first.",
+            "Isolation: an item surrounded by space stands out.",
+          ),
+          TIP("Patterns of reading: Z-pattern for simple ads, F-pattern for text-heavy pages."),
+        ],
+        [
+          Q(
+            "Which pattern do people use for text-heavy pages?",
+            ["F-pattern", "O-pattern", "X-pattern", "Random"],
+            0,
+            "They scan the top and left side.",
+          ),
+          Q(
+            "To make one item stand out without making it bigger you can…",
+            ["Surround it with space", "Make everything bold", "Add more items", "Reduce contrast"],
+            0,
+            "Isolation creates emphasis.",
+          ),
+          Q(
+            "How many levels of hierarchy is a good start?",
+            ["3", "10", "1", "20"],
+            0,
+            "Headline, support, details.",
+          ),
+        ],
+        designLab(
+          "Create three clear levels: make the largest text at least 3× the smallest, keep all text readable, and use no more than 2 fonts.",
+          { ...SQ, bg: "#ffffff" },
+          [
+            txt("a", "Solar Lamps", 86, 200, 900, 60, {
+              color: "#111827",
+              font: "Poppins",
+              weight: 700,
+            }),
+            txt("b", "Light for 12 hours on one charge", 86, 340, 900, 54, {
+              color: "#374151",
+              font: "Georgia",
+            }),
+            txt("c", "From 35,000 TSh · Kariakoo shop", 86, 460, 900, 50, {
+              color: "#6b7280",
+              font: "Courier New",
+            }),
+          ],
+          [
+            { type: "hierarchy", ratio: 3, label: "Largest ≥ 3× smallest" },
+            { type: "contrast", min: 4.5, label: "All text readable" },
+            { type: "maxFonts", max: 2, label: "2 fonts or fewer" },
+          ],
+          "Headline 130 px, subheading 56, details 36. Set the details font to Poppins. #6b7280 on white is just readable.",
+        ),
+      ),
+      lesson(
+        "gd-colour-theory",
+        "Colour theory basics",
+        9,
+        "The colour wheel shows how colours relate. Use proven combinations instead of guessing.",
+        [
+          TABLE(
+            ["Scheme", "How", "Feels"],
+            ["Monochromatic", "Tints and shades of one hue", "Calm, elegant"],
+            ["Analogous", "Neighbours on the wheel (green, teal, blue)", "Harmonious"],
+            ["Complementary", "Opposites (blue + orange)", "Energetic, high contrast"],
+            [
+              "Split-complementary",
+              "A colour + the two beside its opposite",
+              "Lively but balanced",
+            ],
+            ["Triadic", "Three evenly spaced hues", "Playful"],
+          ),
+          UL(
+            "Hue = the colour itself. Saturation = intensity. Value/brightness = light or dark.",
+            "60-30-10 rule: 60% main/neutral, 30% secondary, 10% accent.",
+            "RGB is for screens, CMYK for print, HEX is a code for RGB.",
+          ),
+        ],
+        [
+          Q(
+            "Blue and orange are…",
+            ["Analogous", "Complementary", "Monochromatic", "Triadic"],
+            1,
+            "Opposite on the wheel.",
+          ),
+          Q(
+            "In the 60-30-10 rule the accent is…",
+            ["60%", "30%", "10%", "0%"],
+            2,
+            "Small amounts for emphasis.",
+          ),
+          Q("Colours for print use…", ["RGB", "CMYK", "HEX only", "MP4"], 1, "Ink colours."),
+        ],
+        matchLab(
+          "Identify the colour scheme.",
+          ["Complementary", "Analogous", "Monochromatic"],
+          [
+            ["Purple and yellow", "Complementary"],
+            ["Green, teal and blue", "Analogous"],
+            ["Light, medium and dark green", "Monochromatic"],
+            ["Red and green", "Complementary"],
+            ["Yellow, orange and red", "Analogous"],
+            ["Navy, blue and sky blue", "Monochromatic"],
+          ],
+          "Opposites = complementary; neighbours = analogous; one hue = monochromatic.",
+        ),
+      ),
+      lesson(
+        "gd-colour-psych",
+        "Colour psychology and culture",
+        7,
+        "Colours carry meaning, but meanings change between cultures and industries. Choose colours that fit your audience.",
+        [
+          TABLE(
+            ["Colour", "Common associations", "Often used by"],
+            ["Green", "Growth, health, money, nature", "Agriculture, finance, health"],
+            ["Blue", "Trust, calm, technology", "Banks, telecoms, tech"],
+            ["Red", "Energy, urgency, love, danger", "Food, sales, alerts"],
+            ["Yellow", "Optimism, attention", "Signs, budget brands"],
+            ["Black", "Luxury, power, formality", "Fashion, premium products"],
+            ["White", "Clean, simple", "Health, minimal brands"],
+          ),
+          WARN(
+            "Check local meanings. In some cultures white is a colour of mourning; in others it is for weddings.",
+          ),
+        ],
+        [
+          Q(
+            "Which colour most often signals trust for banks and tech?",
+            ["Blue", "Pink", "Brown", "Orange"],
+            0,
+            "Blue is widely used for trust.",
+          ),
+          Q(
+            "Red in a sale banner suggests…",
+            ["Calm", "Urgency", "Sleep", "Nature"],
+            1,
+            "It creates urgency.",
+          ),
+          Q(
+            "Colour meanings are…",
+            ["The same everywhere", "Influenced by culture", "Random", "Fixed by law"],
+            1,
+            "Always consider the audience.",
+          ),
+        ],
+        matchLab(
+          "Pick the most fitting main colour for each brand.",
+          ["Green", "Blue", "Red"],
+          [
+            ["An organic farm cooperative", "Green"],
+            ["A mobile money company focused on trust", "Blue"],
+            ["A fast-food chicken shop", "Red"],
+            ["An eco solar-energy startup", "Green"],
+            ["A cybersecurity service", "Blue"],
+            ["A flash-sale campaign", "Red"],
+          ],
+          "Think about the feeling the audience should have.",
+        ),
+      ),
+      lesson(
+        "gd-contrast",
+        "Contrast and readability",
+        8,
+        "Contrast is the difference between elements. It makes text readable and creates focus.",
+        [
+          UL(
+            "Types: light vs dark, big vs small, bold vs thin, colour vs neutral, busy vs empty.",
+            "Text contrast ratio ≥ 4.5:1 (normal), ≥ 3:1 (very large headings).",
+            "Never put text on the busiest part of a photo.",
+            "Test in greyscale: if it's readable in grey, it's readable.",
+          ),
+          TIP(
+            "Low contrast can look elegant on screen but often disappears on cheap printers and phone screens outdoors.",
+          ),
+        ],
+        [
+          Q(
+            "A quick way to test contrast is…",
+            [
+              "Viewing the design in greyscale",
+              "Adding a filter",
+              "Making it bigger",
+              "Rotating it",
+            ],
+            0,
+            "Removes colour, keeps value.",
+          ),
+          Q(
+            "Minimum contrast for large headings?",
+            ["3:1", "1:1", "10:1", "2:1"],
+            0,
+            "WCAG large text.",
+          ),
+          Q(
+            "Where should text NOT go on a photo?",
+            ["On the busiest area", "On empty sky", "On a dark band", "On a plain wall"],
+            0,
+            "Busy areas reduce readability.",
+          ),
+        ],
+        designLab(
+          "The text sits on a busy photo. Add a dark rectangle behind the headline (between photo and text) so all text reaches contrast 4.5.",
+          { ...SQ, bg: "#ffffff" },
+          [
+            box("photo", 0, 0, 1080, 1080, "#94a3b8", "image"),
+            txt("h", "Visit Zanzibar", 86, 440, 900, 110, { color: "#ffffff", weight: 700 }),
+          ],
+          [
+            { type: "contrast", min: 4.5, label: "Headline contrast ≥ 4.5" },
+            { type: "count", el: "rect", min: 1, label: "A shape added behind the text" },
+          ],
+          "Add a rectangle, set fill #111827 and size it to cover the headline area, then select the headline and bring it to the front.",
+        ),
+      ),
+      lesson(
+        "gd-typography",
+        "Typography fundamentals",
+        9,
+        "Typography is how text looks and reads. Most of a design is type, so good typography makes the biggest difference.",
+        [
+          TABLE(
+            ["Term", "Meaning"],
+            ["Typeface", "The design family (e.g. Inter)"],
+            ["Font", "One style of it (Inter Bold 24)"],
+            ["Serif / sans-serif", "With / without small strokes at letter ends"],
+            ["Leading", "Space between lines"],
+            ["Tracking", "Space across a whole word or line"],
+            ["Kerning", "Space between two specific letters"],
+            ["x-height", "Height of lowercase letters"],
+          ),
+          UL(
+            "Body text: 16–18 px on screens, 10–12 pt in print.",
+            "Line length: 45–75 characters per line.",
+            "Avoid stretching or squashing letters.",
+            "Use real italics and bold, not fake ones.",
+          ),
+        ],
+        [
+          Q(
+            "Space between lines is called…",
+            ["Kerning", "Leading", "Tracking", "x-height"],
+            1,
+            "From the lead strips in old printing.",
+          ),
+          Q(
+            "Comfortable line length is…",
+            ["10–20 characters", "45–75 characters", "150+ characters", "Any"],
+            1,
+            "Easier to follow lines.",
+          ),
+          Q(
+            "Space between two specific letters is…",
+            ["Kerning", "Leading", "Margin", "Bleed"],
+            0,
+            "Adjust pairs like AV.",
+          ),
+        ],
+        matchLab(
+          "Match each change to the typography term.",
+          ["Kerning", "Leading", "Tracking"],
+          [
+            ['Moving the A and V in "AVENUE" closer', "Kerning"],
+            ["More space between lines of a paragraph", "Leading"],
+            ["Spreading out a whole heading in capitals", "Tracking"],
+            ["Tightening the gap between T and o", "Kerning"],
+            ["Line height 1.5", "Leading"],
+            ["Letter spacing +100 on a logo word", "Tracking"],
+          ],
+          "Kerning = one pair; tracking = whole line; leading = between lines.",
+        ),
+      ),
+      lesson(
+        "gd-type-size",
+        "Type sizes, scales and leading",
+        8,
+        "A type scale gives sizes that look related. Multiply by a ratio for each level instead of choosing random numbers.",
+        [
+          P("Example with base 16 px and ratio 1.25 (major third): 16 → 20 → 25 → 31.25 → 39.06."),
+          UL(
+            "Common ratios: 1.2 (minor third), 1.25 (major third), 1.333 (perfect fourth), 1.5, 1.618 (golden ratio).",
+            "Leading for body text ≈ 1.4–1.6 × font size; headings ≈ 1.1–1.25.",
+            "Points to pixels on screen: 1 pt ≈ 1.333 px.",
+          ),
+        ],
+        [
+          Q("Next size after 16 px with ratio 1.5?", ["18", "24", "32", "20"], 1, "16 × 1.5 = 24."),
+          Q(
+            "Good leading for 16 px body text?",
+            ["About 24 px", "16 px", "48 px", "8 px"],
+            0,
+            "1.5 × 16.",
+          ),
+          Q("12 pt is about how many px?", ["12", "16", "9", "24"], 1, "12 × 1.333 ≈ 16."),
+        ],
+        calcLab(
+          "Build a type scale with base 16 px and ratio 1.25, and choose leading.",
+          [
+            { label: "Level 2 size (16 × 1.25)", answer: 20, tol: 0.001, unit: "px" },
+            { label: "Level 4 size (16 × 1.25³)", answer: 31.25, tol: 0.001, unit: "px" },
+            { label: "Leading for 18 px body at 1.5", answer: 27, tol: 0.001, unit: "px" },
+          ],
+          "Multiply by 1.25 for each step up.",
+          "16 × 1.25 = 20\n16 × 1.25 × 1.25 × 1.25 = 31.25\n18 × 1.5 = 27",
+        ),
+      ),
+    ]),
+    chapter("Building strong layouts", "intermediate", [
+      lesson(
+        "gd-grids",
+        "Grids and margins",
+        9,
+        "Grids are invisible columns and rows that hold a layout together. Magazines, websites and posters all use them.",
+        [
+          UL(
+            "Margins: outer frame of empty space.",
+            "Columns: vertical divisions (2, 3, 4, 6 or 12).",
+            "Gutters: gaps between columns.",
+            "Modular grid: columns + rows, good for catalogues and dashboards.",
+            "Baseline grid: text lines sit on a shared rhythm.",
+          ),
+          P("Column width = (page width − 2 × margin − (columns − 1) × gutter) ÷ columns."),
+          TIP("Break the grid only on purpose, for one hero element."),
+        ],
+        [
+          Q(
+            "The gap between columns is the…",
+            ["Gutter", "Bleed", "Kerning", "Margin"],
+            0,
+            "Gutters separate columns.",
+          ),
+          Q(
+            "Which grid has columns and rows?",
+            ["Modular", "Single column", "Baseline", "None"],
+            0,
+            "Modules are boxes.",
+          ),
+          Q(
+            "When is breaking the grid OK?",
+            ["On purpose for one focal element", "Always", "Never", "Randomly"],
+            0,
+            "Intentional emphasis.",
+          ),
+        ],
+        calcLab(
+          "Calculate a column grid for a 1080 px post.",
+          [
+            {
+              label: "3 columns, margin 60, gutter 30 → column width",
+              answer: 300,
+              tol: 0.001,
+              unit: "px",
+            },
+            {
+              label: "12 columns, margin 60, gutter 20 → column width",
+              answer: 61.67,
+              tol: 0.002,
+              unit: "px",
+            },
+            {
+              label: "Width spanning 2 of the 3 columns (2 cols + 1 gutter)",
+              answer: 630,
+              tol: 0.001,
+              unit: "px",
+            },
+          ],
+          "Subtract both margins and all gutters, then divide.",
+          "(1080 − 120 − 60) ÷ 3 = 300\n(1080 − 120 − 220) ÷ 12 = 61.67\n300 + 30 + 300 = 630",
+        ),
+      ),
+      lesson(
+        "gd-gestalt",
+        "Gestalt: how the brain groups things",
+        8,
+        "Gestalt principles explain how people see groups and patterns. Designers use them to make layouts feel organised.",
+        [
+          TIP(
+            "When a layout feels messy, check proximity first: related items are usually too far apart.",
+          ),
+          TABLE(
+            ["Principle", "The brain…", "Design use"],
+            ["Proximity", "Groups things that are close", "Group label with its value"],
+            ["Similarity", "Groups things that look alike", "Same colour for all links"],
+            ["Closure", "Completes incomplete shapes", "Clever logos with gaps"],
+            ["Continuity", "Follows lines and curves", "Arrows, timelines"],
+            ["Figure/ground", "Separates object from background", "Negative-space logos"],
+            ["Common region", "Groups things inside a border", "Cards, boxes"],
+          ),
+        ],
+        [
+          Q(
+            "Putting related items inside one card uses…",
+            ["Common region", "Closure", "Continuity", "Contrast"],
+            0,
+            "A shared boundary groups them.",
+          ),
+          Q(
+            "A logo with a hidden arrow in the space between letters uses…",
+            ["Figure/ground", "Similarity", "Proximity", "Leading"],
+            0,
+            "Negative space.",
+          ),
+          Q(
+            "All clickable links in the same blue uses…",
+            ["Similarity", "Closure", "Proximity", "Balance"],
+            0,
+            "Look alike = belong together.",
+          ),
+        ],
+        matchLab(
+          "Which Gestalt principle is at work?",
+          ["Proximity", "Similarity", "Closure"],
+          [
+            ["A circle drawn with dashes still looks like a circle", "Closure"],
+            ["Price sits right under the product name", "Proximity"],
+            ["All warning icons are orange triangles", "Similarity"],
+            ["A panda logo made of a few black shapes", "Closure"],
+            ["Form label placed close to its input", "Proximity"],
+            ["Every heading uses the same green", "Similarity"],
+          ],
+          "Close = proximity; alike = similarity; incomplete = closure.",
+        ),
+      ),
+      lesson(
+        "gd-images",
+        "Images: raster, vector and resolution",
+        9,
+        "Choose the right image type: raster images are made of pixels, vector images of mathematical paths.",
+        [
+          TABLE(
+            ["", "Raster", "Vector"],
+            ["Made of", "Pixels", "Paths and points"],
+            ["Scaling", "Blurs when enlarged", "Sharp at any size"],
+            ["Formats", "JPG, PNG, WebP, HEIC", "SVG, AI, EPS, PDF"],
+            ["Best for", "Photos", "Logos, icons, illustrations"],
+            ["Tools", "Photoshop, GIMP, Photopea", "Illustrator, Inkscape, Figma"],
+          ),
+          P(
+            "Print size (inches) = pixels ÷ dpi. A 3000 px photo printed at 300 dpi is 10 inches (25.4 cm) wide.",
+          ),
+        ],
+        [
+          Q(
+            "A logo for a billboard and a pen should be…",
+            ["Vector", "Low-resolution JPG", "GIF", "Screenshot"],
+            0,
+            "Scales without blur.",
+          ),
+          Q(
+            "A 2400 px wide image at 300 dpi prints how wide?",
+            ["8 inches", "24 inches", "2 inches", "30 inches"],
+            0,
+            "2400 ÷ 300 = 8.",
+          ),
+          Q(
+            "Which is a vector format?",
+            ["SVG", "JPG", "HEIC", "WebP"],
+            0,
+            "Scalable Vector Graphics.",
+          ),
+        ],
+        calcLab(
+          "Can these images be printed sharply at 300 dpi?",
+          [
+            {
+              label: "3000 px wide photo → max print width (inches)",
+              answer: 10,
+              tol: 0.001,
+              unit: "in",
+            },
+            { label: "Same in centimetres", answer: 25.4, tol: 0.002, unit: "cm" },
+            {
+              label: "Pixels needed for an A3 width of 297 mm",
+              answer: 3508,
+              tol: 0.003,
+              unit: "px",
+            },
+          ],
+          "inches = px ÷ dpi; cm = inches × 2.54; px = mm ÷ 25.4 × 300.",
+        ),
+      ),
+      lesson(
+        "gd-composition",
+        "Composition and balance",
+        8,
+        "Composition is how you place things in the frame. Balance makes a design feel stable; tension makes it exciting.",
+        [
+          UL(
+            "Symmetrical balance: mirror halves; formal and calm.",
+            "Asymmetrical balance: different elements of equal visual weight; modern and dynamic.",
+            "Rule of thirds: place focal points on the lines dividing the frame into thirds.",
+            "Visual weight increases with size, darkness, saturation and detail.",
+            "Leading lines guide the eye to the focal point.",
+          ),
+          TIP("Flip your design horizontally. Problems with balance become obvious."),
+        ],
+        [
+          Q(
+            "A dark small object can balance…",
+            ["A larger light object", "Nothing", "Only text", "Only colour"],
+            0,
+            "Darkness adds weight.",
+          ),
+          Q(
+            "Rule of thirds divides the frame into…",
+            ["9 parts", "2 parts", "4 parts", "100 parts"],
+            0,
+            "3 × 3 grid.",
+          ),
+          Q(
+            "Which feels more formal?",
+            ["Symmetrical", "Asymmetrical", "Random", "Rotated"],
+            0,
+            "Mirror balance is formal.",
+          ),
+        ],
+        designLab(
+          "Make a symmetrical, formal invitation: centre at least 3 text blocks, keep 80 px margins and readable text.",
+          { w: 1080, h: 1350, bg: "#fffaf0" },
+          [
+            txt("a", "You are invited", 86, 260, 600, 44, { color: "#6b4f1d" }),
+            txt("b", "Graduation Dinner", 86, 380, 900, 90, {
+              color: "#3b2a0e",
+              font: "Playfair Display",
+              weight: 700,
+            }),
+            txt("c", "Saturday 20 Dec · 7 pm · Serena Hotel", 86, 560, 900, 38, {
+              color: "#3b2a0e",
+            }),
+          ],
+          [
+            { type: "align", mode: "center", minCount: 3, label: "3 texts centred" },
+            { type: "margin", min: 80, label: "Margins ≥ 80 px" },
+            { type: "contrast", min: 4.5, label: "Text readable" },
+          ],
+          'Select each text and press "Centre". The date line must be narrower than 920 px.',
+        ),
+      ),
+      lesson(
+        "gd-branding",
+        "Brand identity: logo, colours, type, voice",
+        9,
+        "A brand identity is the set of visual and verbal rules that make a business recognisable everywhere.",
+        [
+          OL(
+            "Research: business, competitors, audience.",
+            "Brand personality: 3–5 adjectives (e.g. reliable, youthful, local).",
+            "Logo: primary, secondary, icon.",
+            "Colour palette with HEX/RGB/CMYK.",
+            "Typography: heading and body fonts.",
+            "Imagery style and tone of voice.",
+            "Brand guidelines document.",
+          ),
+          TIP(
+            "A brand is how people feel about you. The identity is the tools that create that feeling consistently.",
+          ),
+        ],
+        [
+          Q(
+            "What comes first in a brand identity project?",
+            ["Research", "Logo sketching", "Printing cards", "Picking fonts"],
+            0,
+            "Understand before designing.",
+          ),
+          Q(
+            "Brand personality is described with…",
+            ["3–5 adjectives", "One colour", "A price", "A slogan only"],
+            0,
+            "E.g. friendly, expert, local.",
+          ),
+          Q(
+            "Where are all the rules collected?",
+            ["Brand guidelines", "Invoice", "Portfolio", "Mood board only"],
+            0,
+            "The brand book.",
+          ),
+        ],
+        orderLab(
+          "Order the brand identity process.",
+          [
+            "Research the business and competitors",
+            "Define brand personality",
+            "Sketch logo ideas",
+            "Choose colours and fonts",
+            "Apply to real mock-ups",
+            "Write the brand guidelines",
+          ],
+          "Strategy first, then visuals, then rules.",
+        ),
+      ),
+      lesson(
+        "gd-social",
+        "Designing for social media",
+        8,
+        "Social media design competes with endless content. It must be simple, bold and made for small screens.",
+        [
+          TIP(
+            "Make one master design, then adapt it to each size instead of designing from scratch every time.",
+          ),
+          UL(
+            "Design at the platform size, check on a real phone.",
+            "Big text (headlines 80+ px on a 1080 post).",
+            "Use brand templates so posts are recognisable in a feed.",
+            "Carousels: first slide is the hook, last slide is the call to action.",
+            "Leave safe zones for platform buttons on stories and Reels.",
+          ),
+        ],
+        [
+          Q(
+            "The first carousel slide should be…",
+            ["The hook", "Terms and conditions", "Empty", "The logo only"],
+            0,
+            "Make people swipe.",
+          ),
+          Q(
+            "Headline size on a 1080 px post should be about…",
+            ["80+ px", "12 px", "20 px", "500 px"],
+            0,
+            "Readable on phones.",
+          ),
+          Q(
+            "Why use templates for posts?",
+            ["Recognition in the feed", "To avoid design", "To slow down", "No reason"],
+            0,
+            "Consistency builds recognition.",
+          ),
+        ],
+        designLab(
+          'Design a 1080×1920 story for "Free Wi-Fi Setup": headline ≥ 100 px, all text readable, and keep everything 120 px away from the edges (safe zone).',
+          { w: 1080, h: 1920, bg: "#0b3b5c" },
+          [
+            txt("s", "We configure your router at home", 120, 900, 840, 52, { color: "#e0f2fe" }),
+            txt("c", "Book: 0676 100 171", 120, 1600, 840, 56, { color: "#fde68a", weight: 700 }),
+          ],
+          [
+            {
+              type: "text",
+              includes: "Free Wi-Fi Setup",
+              minSize: 100,
+              label: 'Headline "Free Wi-Fi Setup" ≥ 100 px',
+            },
+            { type: "contrast", min: 4.5, label: "All text readable" },
+            { type: "margin", min: 120, label: "120 px safe zone" },
+          ],
+          "Add a text, type Free Wi-Fi Setup, size 110, colour white, x 120 and width up to 840.",
+        ),
+      ),
+      lesson(
+        "gd-print",
+        "Print design: bleed, CMYK and paper",
+        9,
+        "Printing adds rules that screens don't have: physical sizes, ink colours, bleed and paper.",
+        [
+          TABLE(
+            ["Term", "Meaning"],
+            ["Trim size", "Final size after cutting"],
+            ["Bleed", "Extra 3 mm of background beyond the trim"],
+            ["Safe zone", "Keep text 3–5 mm inside the trim"],
+            ["CMYK", "Cyan, Magenta, Yellow, Key (black) inks"],
+            ["GSM", "Paper weight in grams per square metre"],
+            ["Crop marks", "Lines showing where to cut"],
+          ),
+          UL(
+            "Bright RGB greens and blues look duller in CMYK; preview before sending.",
+            "Rich black for large areas: C60 M40 Y40 K100; plain K100 for small text.",
+            "Ask the printer for their specification sheet.",
+          ),
+        ],
+        [
+          Q("Standard bleed is…", ["3 mm", "3 cm", "0.3 mm", "30 mm"], 0, "Usually 3 mm per side."),
+          Q(
+            "K in CMYK stands for…",
+            ["Key (black)", "Kelvin", "Kilo", "Kerning"],
+            0,
+            "The key plate is black.",
+          ),
+          Q(
+            "Business cards are usually printed on…",
+            ["300–350 gsm", "70 gsm", "10 gsm", "1000 gsm"],
+            0,
+            "Stiff card.",
+          ),
+        ],
+        calcLab(
+          "An A5 flyer (148 × 210 mm) with 3 mm bleed on every side, at 300 dpi.",
+          [
+            { label: "Width including bleed (mm)", answer: 154, tol: 0, unit: "mm" },
+            { label: "Height including bleed (mm)", answer: 216, tol: 0, unit: "mm" },
+            {
+              label: "Width including bleed in px at 300 dpi",
+              answer: 1819,
+              tol: 0.003,
+              unit: "px",
+            },
+          ],
+          "Add 3 mm to both sides (6 mm in total).",
+          "148 + 6 = 154 mm\n210 + 6 = 216 mm\n154 ÷ 25.4 × 300 = 1819 px",
+        ),
+      ),
+      lesson(
+        "gd-tools",
+        "Design tools: what to use when",
+        7,
+        "Tools change, principles don't. Pick tools for the job and your budget.",
+        [
+          TABLE(
+            ["Tool", "Type", "Cost", "Best for"],
+            ["Canva", "Templates", "Free / Pro", "Quick social posts, flyers"],
+            ["Figma", "Vector / UI", "Free tier", "UI design, collaboration, prototypes"],
+            ["Adobe Illustrator", "Vector", "Paid", "Logos, illustrations"],
+            ["Adobe Photoshop", "Raster", "Paid", "Photo editing, compositing"],
+            ["Inkscape", "Vector", "Free", "Logos on a budget"],
+            ["GIMP / Photopea", "Raster", "Free", "Photo editing on a budget"],
+            [
+              "Affinity",
+              "Vector/raster",
+              "One-time / free",
+              "Professional work without subscription",
+            ],
+          ),
+          KEYS(
+            ["V", "Move / select tool (most apps)"],
+            ["P", "Pen tool"],
+            ["T", "Type tool"],
+            ["Ctrl + Shift + S", "Save as"],
+          ),
+        ],
+        [
+          Q(
+            "Free vector tool for logos?",
+            ["Inkscape", "Photoshop", "Excel", "CapCut"],
+            0,
+            "Open source vector editor.",
+          ),
+          Q(
+            "Best tool for app screens and prototypes?",
+            ["Figma", "GIMP", "Word", "Notepad"],
+            0,
+            "Built for UI.",
+          ),
+          Q(
+            "Free browser alternative to Photoshop?",
+            ["Photopea", "Illustrator", "InDesign", "Premiere"],
+            0,
+            "Runs in the browser.",
+          ),
+        ],
+        matchLab(
+          "Pick the most suitable tool for each job.",
+          ["Figma", "Inkscape", "Photopea"],
+          [
+            ["Design 5 screens of a mobile app", "Figma"],
+            ["Create a scalable logo for free", "Inkscape"],
+            ["Remove a blemish from a portrait photo", "Photopea"],
+            ["Click-through prototype for a client", "Figma"],
+            ["Draw vector icons on a budget", "Inkscape"],
+            ["Combine two photos into one", "Photopea"],
+          ],
+          "UI = Figma; free vector = Inkscape; free raster = Photopea.",
+        ),
+      ),
+    ]),
+    chapter("Working as a designer", "advanced", [
+      lesson(
+        "gd-brief",
+        "The design brief",
+        8,
+        "A brief is the agreement about what to design. A good brief prevents endless revisions.",
+        [
+          UL(
+            "Client and background.",
+            "Objective (what success looks like).",
+            "Target audience.",
+            "Key message and mandatory content.",
+            "Deliverables: sizes, formats, quantities.",
+            "Brand rules and references (likes/dislikes).",
+            "Budget, timeline, number of revisions.",
+            "Approval contact.",
+          ),
+          TIP("Repeat the brief back to the client in your own words before you start."),
+        ],
+        [
+          Q(
+            "What does a brief prevent?",
+            ["Endless revisions and confusion", "Creativity", "Payment", "Printing"],
+            0,
+            "Clear expectations.",
+          ),
+          Q(
+            '"Get 50 workshop registrations" is the…',
+            ["Objective", "Font", "Deliverable", "Bleed"],
+            0,
+            "Measurable goal.",
+          ),
+          Q(
+            '"A4 flyer PDF + 1080×1920 story PNG" are the…',
+            ["Deliverables", "Audience", "Budget", "Message"],
+            0,
+            "What you hand over.",
+          ),
+        ],
+        matchLab(
+          "Sort these brief notes into the right section.",
+          ["Audience", "Deliverables", "Objective"],
+          [
+            ["Parents of secondary school students", "Audience"],
+            ["Three Instagram posts and one A5 flyer", "Deliverables"],
+            ["Increase enrolment by 20% in January", "Objective"],
+            ["Small shop owners in Kariakoo", "Audience"],
+            ["Logo in SVG, PNG and PDF", "Deliverables"],
+            ["Sell 200 solar lamps before Christmas", "Objective"],
+          ],
+          "Objective = goal; deliverables = files; audience = people.",
+        ),
+      ),
+      lesson(
+        "gd-icons",
+        "Icons and pictograms",
+        8,
+        "Icons communicate instantly when they are simple, consistent and familiar.",
+        [
+          TIP("Test icons at their real size (24 px) on a phone, not zoomed in on a big screen."),
+          UL(
+            "Use a consistent grid (e.g. 24 × 24 px) and stroke width (e.g. 2 px).",
+            "Choose one style: outline, filled or duotone.",
+            "Prefer familiar metaphors (magnifier = search, house = home).",
+            "Add text labels where meaning might be unclear.",
+            "Free sets: Lucide, Material Symbols, Phosphor, Heroicons.",
+          ),
+        ],
+        [
+          Q(
+            "A good icon set has…",
+            ["Consistent size and stroke", "Every style mixed", "Tiny details", "No grid"],
+            0,
+            "Consistency.",
+          ),
+          Q(
+            "When should you add a text label?",
+            ["When the meaning may be unclear", "Never", "Always with logos only", "Only in print"],
+            0,
+            "Clarity first.",
+          ),
+          Q(
+            "Common icon grid size?",
+            ["24 × 24 px", "500 × 500 px", "3 × 3 px", "1080 × 1080 px"],
+            0,
+            "Standard UI size.",
+          ),
+        ],
+        orderLab(
+          "Order the steps to design a consistent icon set.",
+          [
+            "List the actions the icons represent",
+            "Pick a style (outline or filled)",
+            "Set the grid and stroke width",
+            "Sketch simple metaphors",
+            "Draw each icon on the grid",
+            "Test them small and with users",
+          ],
+          "Plan the rules before drawing.",
+        ),
+      ),
+      lesson(
+        "gd-infographics",
+        "Infographics and data visuals",
+        9,
+        "Infographics turn data and processes into something people understand at a glance.",
+        [
+          UL(
+            "Start with one question the infographic answers.",
+            "Choose the right form: bar (compare), line (trend), pie only for 2–4 parts, timeline (sequence), flow (process).",
+            "Label directly instead of using legends when possible.",
+            "Cite your data source.",
+            "Highlight the one number that matters in an accent colour.",
+          ),
+          WARN(
+            "Never cut the y-axis of a bar chart to exaggerate differences; it misleads readers.",
+          ),
+        ],
+        [
+          Q(
+            "Which chart compares categories?",
+            ["Bar", "Line", "Pie with 10 slices", "Scatter only"],
+            0,
+            "Bars compare.",
+          ),
+          Q(
+            "Pie charts work best with…",
+            ["2–4 parts", "20 parts", "Trends over time", "No data"],
+            0,
+            "Few parts.",
+          ),
+          Q(
+            "Starting a bar chart y-axis at 90 instead of 0…",
+            ["Exaggerates differences", "Is required", "Improves accuracy", "Changes nothing"],
+            0,
+            "Misleading.",
+          ),
+        ],
+        matchLab(
+          "Pick the best visual for each data story.",
+          ["Bar chart", "Line chart", "Timeline"],
+          [
+            ["Sales of 5 products last month", "Bar chart"],
+            ["Monthly website visitors over 2 years", "Line chart"],
+            ["History of the company since 2019", "Timeline"],
+            ["Students per course", "Bar chart"],
+            ["Temperature through the day", "Line chart"],
+            ["Steps of a project with dates", "Timeline"],
+          ],
+          "Compare = bar; change over time = line; events = timeline.",
+        ),
+      ),
+      lesson(
+        "gd-ui",
+        "UI design basics",
+        9,
+        "User interface design applies graphic design to screens people use. It adds states, touch targets and consistency.",
+        [
+          UL(
+            "Touch targets at least 44 × 44 px.",
+            "8-point spacing system: use 8, 16, 24, 32… for spacing.",
+            "Buttons need states: default, hover, pressed, disabled.",
+            "One primary button per screen.",
+            "Design system: reusable components (buttons, inputs, cards) with fixed styles.",
+          ),
+          TIP(
+            'Design the empty state ("No orders yet") and the error state, not only the perfect one.',
+          ),
+        ],
+        [
+          Q(
+            "Minimum touch target size?",
+            ["44 × 44 px", "10 × 10 px", "200 × 200 px", "5 × 5 px"],
+            0,
+            "Fingers need space.",
+          ),
+          Q(
+            "In an 8-point system spacing values are…",
+            ["8, 16, 24, 32…", "7, 13, 19…", "Random", "1, 2, 3"],
+            0,
+            "Multiples of 8.",
+          ),
+          Q(
+            "How many primary buttons per screen?",
+            ["One", "Five", "Zero always", "Ten"],
+            0,
+            "Clear main action.",
+          ),
+        ],
+        designLab(
+          'Design a simple app screen card (1080×1920): add a title containing "Order" (≥ 64 px), at least 2 rectangles (card and button), readable text and 64 px margins (8-point).',
+          { w: 1080, h: 1920, bg: "#f1f5f9" },
+          [txt("p", "Arduino Uno R3 · 35,000 TSh", 96, 520, 880, 40, { color: "#111827" })],
+          [
+            { type: "text", includes: "Order", minSize: 64, label: 'Title with "Order" ≥ 64 px' },
+            { type: "count", el: "rect", min: 2, label: "Card and button shapes" },
+            { type: "contrast", min: 4.5, label: "All text readable" },
+            { type: "margin", min: 64, label: "64 px margins" },
+          ],
+          "Add a white rectangle as the card, a green rectangle as the button, put them behind the text using the layers list.",
+        ),
+      ),
+      lesson(
+        "gd-critique",
+        "Critique and revision",
+        8,
+        "Professional designers improve work through critique. Feedback should be specific and tied to the goal.",
+        [
+          OL(
+            "Restate the goal and audience.",
+            "What works? (be specific).",
+            "What doesn't support the goal? (hierarchy, contrast, clarity).",
+            "Suggest changes, not just opinions.",
+            "Prioritise: must-fix, should-fix, nice-to-have.",
+          ),
+          TABLE(
+            ["Unhelpful", "Helpful"],
+            [
+              '"I don\'t like it"',
+              '"The price is hard to find; can it be larger or in the accent colour?"',
+            ],
+            ['"Make it pop"', '"The headline blends into the photo; add a dark band behind it."'],
+          ),
+        ],
+        [
+          Q(
+            "Good feedback is…",
+            ["Specific and tied to the goal", "Personal taste only", "Vague", "Rude"],
+            0,
+            "Actionable.",
+          ),
+          Q(
+            '"Make it pop" is…',
+            ["Too vague", "A perfect brief", "A font", "A colour"],
+            0,
+            "Ask what exactly should stand out.",
+          ),
+          Q(
+            "What do you fix first?",
+            ["Must-fix issues", "Nice-to-haves", "Fonts only", "Nothing"],
+            0,
+            "Prioritise.",
+          ),
+        ],
+        orderLab(
+          "Order a structured design critique.",
+          [
+            "Restate the goal and audience",
+            "Say what works",
+            "Point out what blocks the goal",
+            "Suggest specific changes",
+            "Agree on priorities",
+          ],
+          "Goal first; priorities last.",
+        ),
+      ),
+      lesson(
+        "gd-portfolio",
+        "Building a portfolio",
+        8,
+        "Clients hire from your portfolio. Show fewer, better projects and explain your thinking.",
+        [
+          TIP(
+            "Update your portfolio every few months and remove your weakest project each time you add a new one.",
+          ),
+          UL(
+            "6–10 strong projects beat 50 average ones.",
+            "Case study format: problem → process → solution → result.",
+            "Show mock-ups in real context (poster on a wall, app on a phone).",
+            "Include personal or concept projects if you lack clients, but label them.",
+            "Platforms: Behance, Dribbble, your own site, Instagram, LinkedIn.",
+          ),
+        ],
+        [
+          Q(
+            "How many projects should a starting portfolio show?",
+            ["6–10 strong ones", "50+", "1", "None"],
+            0,
+            "Quality over quantity.",
+          ),
+          Q(
+            "A case study should start with…",
+            ["The problem", "The price", "Your CV", "The font"],
+            0,
+            "Context first.",
+          ),
+          Q(
+            "Concept projects should be…",
+            ["Labelled as concepts", "Presented as paid clients", "Hidden", "Deleted"],
+            0,
+            "Be honest.",
+          ),
+        ],
+        orderLab(
+          "Order the sections of a portfolio case study.",
+          [
+            "Project title and client",
+            "The problem and goal",
+            "Research and sketches",
+            "Final design",
+            "Results and feedback",
+          ],
+          "Tell it as a story.",
+        ),
+      ),
+      lesson(
+        "gd-pricing",
+        "Pricing and running design jobs",
+        8,
+        "Design is a business. Clear pricing, contracts and invoices protect you and your clients.",
+        [
+          TIP(
+            "Write every agreement down, even a WhatsApp message summarising price, scope and deadline.",
+          ),
+          UL(
+            "Hourly: rate × hours. Project: fixed price for defined deliverables. Retainer: monthly fee for ongoing work.",
+            "Include the number of revisions; charge extra beyond it.",
+            "Ask for a deposit (30–50%).",
+            "Keep a simple contract: scope, timeline, payment, usage rights.",
+            "Hand over final files only after final payment.",
+          ),
+        ],
+        [
+          Q(
+            "A monthly fee for ongoing design is a…",
+            ["Retainer", "Deposit", "Bleed", "Template"],
+            0,
+            "Recurring agreement.",
+          ),
+          Q(
+            "When do you hand over final files?",
+            ["After final payment", "Before any payment", "Never", "On day one"],
+            0,
+            "Protect your work.",
+          ),
+          Q(
+            "Extra revisions beyond the agreement should be…",
+            ["Charged", "Unlimited and free", "Refused always", "Ignored"],
+            0,
+            "Scope control.",
+          ),
+        ],
+        calcLab(
+          "Quote a brand starter package.",
+          [
+            {
+              label: "Logo 10 h + palette/type 4 h + 4 templates × 2 h = total hours",
+              answer: 22,
+              tol: 0,
+              unit: "h",
+            },
+            { label: "At TSh 20,000/hour, the price", answer: 440000, tol: 0, unit: "TSh" },
+            { label: "40% deposit", answer: 176000, tol: 0, unit: "TSh" },
+          ],
+          "Add up hours, multiply by the rate, then take 40%.",
+        ),
+      ),
+      lesson(
+        "gd-copyright",
+        "Copyright, licences and ethics",
+        8,
+        "Designers work with other people's fonts, photos and ideas. Knowing the rules protects you and your clients.",
+        [
+          TABLE(
+            ["Licence", "Meaning"],
+            ["All rights reserved", "Ask permission / buy a licence"],
+            ["Royalty-free", "Pay once (or free) and use within the licence terms"],
+            ["Creative Commons BY", "Free to use with credit"],
+            ["CC0 / Public domain", "Free to use without credit"],
+            ["Editorial use only", "News and education, not adverts"],
+          ),
+          UL(
+            "Free photo sites: Unsplash, Pexels, Pixabay (read each licence).",
+            "Free fonts: Google Fonts (Open Font License).",
+            "Never use famous characters, logos or celebrity photos in ads without permission.",
+            "Don't present templates or AI output as entirely your own original work when a client expects originality.",
+          ),
+          WARN('"I found it on Google" is not a licence.'),
+        ],
+        [
+          Q(
+            "CC BY requires…",
+            ["Giving credit", "Nothing", "Payment always", "Printing"],
+            0,
+            "Attribution.",
+          ),
+          Q(
+            "Can you use a cartoon character from a film in a shop advert?",
+            [
+              "Not without permission",
+              "Yes, always",
+              "Yes if it's small",
+              "Yes in black and white",
+            ],
+            0,
+            "It is protected.",
+          ),
+          Q(
+            "Where can you get free fonts with a clear licence?",
+            ["Google Fonts", "Any website", "Screenshots", "Movie posters"],
+            0,
+            "Open Font License.",
+          ),
+        ],
+        matchLab(
+          "Allowed or not allowed for a client advert?",
+          ["Allowed", "Not allowed"],
+          [
+            ["A Pexels photo used within its licence", "Allowed"],
+            ["A famous footballer's photo from Google", "Not allowed"],
+            ["A Google Font in the headline", "Allowed"],
+            ["Another company's logo edited slightly", "Not allowed"],
+            ["A CC0 illustration", "Allowed"],
+            ["A film character on a birthday-cake flyer", "Not allowed"],
+          ],
+          "If you don't have permission or a licence, don't use it.",
+        ),
+      ),
+    ]),
+  ],
+};

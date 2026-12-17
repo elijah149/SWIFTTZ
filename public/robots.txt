@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /staff
+Disallow: /team/
+Disallow: /student-hub
+Disallow: /reset-password

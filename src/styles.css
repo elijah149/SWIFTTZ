@@ -1,0 +1,592 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-photo-product: var(--photo-product);
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", "Manrope", sans-serif;
+  /* Italic serif accent for hero phrases (Google Fonts: Instrument Serif). */
+  --font-accent: "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+
+:root {
+  --radius: 0.75rem;
+  /* SwiftTech Tz palette: logo green #3E9F66, deep navy-teal ink, cool neutral surfaces */
+  --brand-mint: oklch(0.97 0.012 165);
+  --brand-soft: oklch(0.9 0.05 155);
+  --brand-green: oklch(0.62 0.13 152);
+  --brand-deep: oklch(0.25 0.045 225);
+  --background: oklch(0.993 0.003 200);
+  --foreground: var(--brand-deep);
+  --card: oklch(1 0 0);
+  --photo-product: oklch(0.985 0 0);
+  --card-foreground: var(--brand-deep);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--brand-deep);
+  --primary: var(--brand-green);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: var(--brand-mint);
+  --secondary-foreground: var(--brand-deep);
+  --muted: var(--brand-mint);
+  --muted-foreground: oklch(0.47 0.025 225);
+  --accent: var(--brand-soft);
+  --accent-foreground: var(--brand-deep);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.915 0.012 210);
+  --input: oklch(0.89 0.015 210);
+  --ring: var(--brand-green);
+  --ink: var(--brand-deep);
+  --ink-foreground: var(--brand-mint);
+  --chart-1: var(--brand-green);
+  --chart-2: var(--brand-deep);
+  --chart-3: var(--brand-soft);
+  --chart-4: oklch(0.75 0.1 150);
+  --chart-5: oklch(0.5 0.08 180);
+  --sidebar: var(--brand-mint);
+  --sidebar-foreground: var(--brand-deep);
+  --sidebar-primary: var(--brand-green);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-deep);
+  --sidebar-border: oklch(0.915 0.012 210);
+  --sidebar-ring: var(--brand-green);
+  --gradient-hero: radial-gradient(ellipse at 85% 30%, color-mix(in oklab, var(--brand-green) 38%, transparent), transparent 55%), linear-gradient(135deg, oklch(0.2 0.045 230), var(--brand-deep));
+  --shadow-card: 0 1px 2px color-mix(in oklab, var(--brand-deep) 6%, transparent), 0 12px 32px -18px color-mix(in oklab, var(--brand-deep) 30%, transparent);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.18 0.03 230);
+  --foreground: var(--brand-mint);
+  --card: oklch(0.225 0.035 230);
+  --photo-product: oklch(0.82 0 0);
+  --card-foreground: var(--brand-mint);
+  --popover: oklch(0.225 0.035 230);
+  --popover-foreground: var(--brand-mint);
+  --primary: var(--brand-green);
+  --primary-foreground: oklch(0.15 0.03 205);
+  --secondary: oklch(0.3 0.045 205);
+  --secondary-foreground: var(--brand-mint);
+  --muted: oklch(0.3 0.045 205);
+  --muted-foreground: oklch(0.78 0.05 150);
+  --accent: oklch(0.34 0.06 180);
+  --accent-foreground: var(--brand-mint);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: var(--brand-green);
+  --ink: oklch(0.14 0.03 230);
+  --ink-foreground: var(--brand-mint);
+  --sidebar: oklch(0.25 0.04 205);
+  --sidebar-foreground: var(--brand-mint);
+  --sidebar-primary: var(--brand-green);
+  --sidebar-primary-foreground: oklch(0.15 0.03 205);
+  --sidebar-accent: oklch(0.3 0.045 205);
+  --sidebar-accent-foreground: var(--brand-mint);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: var(--brand-green);
+  --gradient-hero: radial-gradient(ellipse at 85% 30%, color-mix(in oklab, var(--brand-green) 30%, transparent), transparent 55%), oklch(0.14 0.03 230);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+  }
+}
+
+.photo-product {
+  background-color: var(--photo-product);
+  isolation: isolate;
+}
+.photo-product img {
+  mix-blend-mode: multiply;
+}
+
+@utility bg-hero {
+  background: var(--gradient-hero);
+}
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
+}
+@utility circuit-grid {
+  background-image: linear-gradient(color-mix(in oklab, var(--brand-green) 18%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--brand-green) 18%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Motion — SwiftTech Tz                                                    */
+/* ------------------------------------------------------------------------ */
+@keyframes st-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes st-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes st-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes st-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.07);
+  }
+}
+
+@keyframes st-shine {
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.animate-fade-up {
+  animation: st-fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+.animate-float {
+  animation: st-float 6s ease-in-out infinite;
+}
+.animate-spin-slow {
+  animation: st-spin 48s linear infinite;
+}
+.animate-glow {
+  animation: st-glow 5s ease-in-out infinite;
+}
+
+/* Scroll reveal (class is added by <Reveal/> only for content below the fold) */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Cards that lift on hover, with a soft light sweep */
+.card-lift {
+  position: relative;
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+.card-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 44px -24px color-mix(in oklab, var(--brand-deep) 45%, transparent);
+}
+.card-lift .card-shine {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.card-lift .card-shine::after {
+  content: "";
+  position: absolute;
+  inset: -10% auto -10% 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+}
+.card-lift:hover .card-shine::after {
+  animation: st-shine 0.9s ease;
+}
+.card-lift .zoom-on-hover {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.card-lift:hover .zoom-on-hover {
+  transform: scale(1.05);
+}
+
+@keyframes st-kenburns {
+  from {
+    transform: scale(1.02) translate(0, 0);
+  }
+  to {
+    transform: scale(1.12) translate(-2%, -1.5%);
+  }
+}
+.animate-kenburns {
+  animation: st-kenburns 14s ease-in-out infinite alternate;
+}
+
+@keyframes st-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: st-marquee 60s linear infinite;
+}
+@keyframes st-marquee-reverse {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.animate-marquee-reverse {
+  animation: st-marquee-reverse 60s linear infinite;
+}
+
+/* Orbit: the ring turns, each item counter-turns so its text stays upright */
+.orbit-ring {
+  animation: st-spin 70s linear infinite;
+}
+.orbit-counter {
+  animation: st-spin 70s linear infinite reverse;
+}
+.orbit:hover .orbit-ring,
+.orbit:hover .orbit-counter {
+  animation-play-state: paused;
+}
+
+@keyframes st-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.animate-ping-slow {
+  animation: st-ping 2.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Light-green light that runs around the frame of a card on hover / touch */
+@property --glow-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes st-glow-spin {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+.card-lift::before,
+.glow-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--glow-angle),
+    transparent 0deg,
+    transparent 200deg,
+    rgb(134 239 172 / 0.35) 250deg,
+    rgb(187 247 208) 300deg,
+    rgb(74 222 128) 330deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.glow-frame {
+  position: relative;
+  transition:
+    box-shadow 0.35s ease,
+    transform 0.3s ease;
+}
+.card-lift:hover::before,
+.card-lift:focus-within::before,
+.card-lift:active::before,
+.glow-frame:hover::before,
+.glow-frame:active::before {
+  opacity: 1;
+  animation: st-glow-spin 2.6s linear infinite;
+}
+.card-lift:hover,
+.card-lift:focus-within,
+.glow-frame:hover {
+  box-shadow:
+    0 0 0 1px rgb(134 239 172 / 0.35),
+    0 0 28px -4px rgb(134 239 172 / 0.55),
+    0 22px 44px -24px color-mix(in oklab, var(--brand-deep) 45%, transparent);
+}
+
+/* Contact: live chat phone */
+@keyframes st-chat-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.chat-pop {
+  animation: st-chat-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes st-chat-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+.chat-dot {
+  animation: st-chat-dot 1s ease-in-out infinite;
+}
+@keyframes st-wave {
+  from {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0.7;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.7);
+    opacity: 0;
+  }
+}
+.chat-wave {
+  animation: st-wave 3.3s ease-out infinite;
+}
+@keyframes st-phone-tilt {
+  0%,
+  100% {
+    transform: perspective(900px) rotateY(-8deg) rotateX(3deg) translateY(0);
+  }
+  50% {
+    transform: perspective(900px) rotateY(-3deg) rotateX(1deg) translateY(-8px);
+  }
+}
+.phone-tilt {
+  animation: st-phone-tilt 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-float,
+  .animate-spin-slow,
+  .animate-glow,
+  .animate-marquee,
+  .animate-marquee-reverse,
+  .animate-kenburns,
+  .animate-ping-slow,
+  .orbit-ring,
+  .orbit-counter,
+  .chat-pop,
+  .chat-dot,
+  .chat-wave,
+  .phone-tilt,
+  .card-lift:hover .card-shine::after,
+  .card-lift:hover::before,
+  .glow-frame:hover::before {
+    animation: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .card-lift:hover,
+  .card-lift:hover .zoom-on-hover {
+    transform: none;
+  }
+}
+
+/* Horizontal chip rows on phones scroll without a visible bar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Decorative glows/pings never create sideways scrolling on phones */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Route loading bar */
+@keyframes st-route-progress {
+  0% {
+    transform: translateX(-100%) scaleX(0.3);
+  }
+  50% {
+    transform: translateX(10%) scaleX(0.6);
+  }
+  100% {
+    transform: translateX(110%) scaleX(0.3);
+  }
+}
+.route-progress {
+  transform-origin: left;
+  animation: st-route-progress 1.1s ease-in-out infinite;
+}
+
+/* Practice document page (DocLab): restore document typography inside the editor */
+.doc-page h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin: 0.4em 0 0.5em; }
+.doc-page h2 { font-size: 1.3rem; font-weight: 700; line-height: 1.25; margin: 0.9em 0 0.4em; color: #1f3a68; }
+.doc-page h3 { font-size: 1.1rem; font-weight: 600; margin: 0.8em 0 0.3em; }
+.doc-page p, .doc-page div { margin: 0 0 0.7em; }
+.doc-page ul { list-style: disc; padding-left: 1.6em; margin: 0 0 0.8em; }
+.doc-page ol { list-style: decimal; padding-left: 1.6em; margin: 0 0 0.8em; }
+.doc-page table { border-collapse: collapse; margin: 0.6em 0 1em; width: 100%; }
+.doc-page td, .doc-page th { border: 1px solid #94a3b8; padding: 4px 8px; min-width: 60px; }
+.doc-page th { background: #e2e8f0; font-weight: 600; }
+.doc-page .doc-comment { background: #fef3c7; border-bottom: 2px solid #f59e0b; }
+.learn-notes kbd { font-family: ui-monospace, monospace; font-size: 0.8em; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); border-bottom-width: 2px; background: var(--muted); white-space: nowrap; }
+.doc-page ins { background: #dcfce7; color: #166534; text-decoration: underline; }
+.doc-page del { background: #fee2e2; color: #991b1b; text-decoration: line-through; }
+.doc-page .doc-toc { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 14px; margin-bottom: 1em; background: #f8fafc; }
+.doc-page .doc-toc p { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 2px; font-size: 14px; }
+.doc-page .doc-toc p span:first-child { flex: 1; border-bottom: 1px dotted #94a3b8; }
+.doc-page .doc-toc .toc-2 { padding-left: 18px; }
+.doc-page .doc-toc .doc-toc-title { font-weight: 700; display: block; margin-bottom: 6px; }
+.doc-page sup[data-fn] { color: #1d4ed8; font-weight: 600; }
+.doc-page .doc-footnotes { border-top: 1px solid #94a3b8; margin-top: 1.5em; padding-top: 6px; font-size: 12px; color: #475569; }
+.doc-hf:empty::before { content: attr(data-placeholder); color: #94a3b8; }
+.doc-page-no { margin-left: auto; color: #334155; }
+
+/* Final-exam certificate: print only the certificate, landscape. */
+@media print {
+  body:has(#learn-certificate) * {
+    visibility: hidden;
+  }
+  #learn-certificate,
+  #learn-certificate * {
+    visibility: visible;
+  }
+  #learn-certificate {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    max-width: none;
+    width: 100%;
+    border-radius: 0;
+  }
+}
