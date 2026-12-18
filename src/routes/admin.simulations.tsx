@@ -26,6 +26,7 @@ import {
 import { tStatic, useI18n } from "@/lib/i18n";
 import { SIM_CATEGORIES, SIM_CATEGORY, hostOf, parseSimUrl, simKey } from "@/lib/simulations";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 export const Route = createFileRoute("/admin/simulations")({
   head: () => ({
@@ -215,7 +216,7 @@ function SimulationsAdmin() {
               </Field>
             )}
             <Field label={t("Kundi")} htmlFor="sim-cat">
-              <select
+              <NiceSelect
                 id="sim-cat"
                 className={adminInput}
                 value={draft.category}
@@ -228,7 +229,7 @@ function SimulationsAdmin() {
                     {t(c.label)}
                   </option>
                 ))}
-              </select>
+              </NiceSelect>
             </Field>
             <Field label={t("Hatua za kufuata (Kiswahili, moja kwa mstari)")} htmlFor="sim-steps">
               <textarea

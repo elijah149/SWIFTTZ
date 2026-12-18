@@ -66,6 +66,7 @@ import {
 } from "@/lib/db";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 type Form = {
   id: string | null;
@@ -336,7 +337,7 @@ export function CoursesManager() {
             className={`${adminInput} border-transparent bg-secondary/60 pl-9 focus:bg-background`}
           />
         </label>
-        <select
+        <NiceSelect
           value={category}
           onChange={(e) => setCategory(e.target.value)}
           className={`${adminInput} sm:w-72`}
@@ -349,7 +350,7 @@ export function CoursesManager() {
               {t(c.name)}
             </option>
           ))}
-        </select>
+        </NiceSelect>
         <div className="flex items-center justify-between gap-2 sm:justify-end">
           <span className="whitespace-nowrap text-xs text-muted-foreground">
             {t("Inaonyesha")} {visible.length} / {rows.length}
@@ -476,7 +477,7 @@ export function CoursesManager() {
                           )}
                           aria-hidden
                         />
-                        <select
+                        <NiceSelect
                           value={row.availability}
                           onChange={(e) =>
                             void quickUpdate(row, {
@@ -494,7 +495,7 @@ export function CoursesManager() {
                               {t(COURSE_AVAILABILITY[key].label)}
                             </option>
                           ))}
-                        </select>
+                        </NiceSelect>
                         <span
                           className="pointer-events-none absolute right-3 text-[10px] opacity-60"
                           aria-hidden
@@ -625,7 +626,7 @@ export function CoursesManager() {
                   />
                 </Field>
                 <Field label={t("Kundi")}>
-                  <select
+                  <NiceSelect
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className={adminInput}
@@ -636,17 +637,17 @@ export function CoursesManager() {
                         {t(c.name)}
                       </option>
                     ))}
-                  </select>
+                  </NiceSelect>
                 </Field>
                 <Field label={t("Ngazi")}>
-                  <select
+                  <NiceSelect
                     value={form.level}
                     onChange={(e) => setForm({ ...form, level: e.target.value })}
                     className={adminInput}
                   >
                     <option value="Beginner">Beginner</option>
                     <option value="Intermediate">Intermediate</option>
-                  </select>
+                  </NiceSelect>
                 </Field>
                 <Field label={t("Muda")} hint={t("Mfano: Saa 8 · Wiki 2")}>
                   <input
@@ -656,7 +657,7 @@ export function CoursesManager() {
                   />
                 </Field>
                 <Field label={t("Hali ya kozi")}>
-                  <select
+                  <NiceSelect
                     value={form.availability}
                     onChange={(e) =>
                       setForm({ ...form, availability: e.target.value as CourseAvailability })
@@ -668,7 +669,7 @@ export function CoursesManager() {
                         {t(COURSE_AVAILABILITY[key].label)}
                       </option>
                     ))}
-                  </select>
+                  </NiceSelect>
                 </Field>
                 <Field
                   label={t("Ada (TZS)")}
@@ -828,7 +829,7 @@ export function CoursesManager() {
                     "Hutumika kama hakuna picha iliyopakiwa. Ikikosekana, kozi inapata cover ya rangi ya kundi lake.",
                   )}
                 >
-                  <select
+                  <NiceSelect
                     value={form.photoKey}
                     onChange={(e) => setForm({ ...form, photoKey: e.target.value })}
                     className={adminInput}
@@ -839,7 +840,7 @@ export function CoursesManager() {
                         {key}
                       </option>
                     ))}
-                  </select>
+                  </NiceSelect>
                 </Field>
               </div>
 

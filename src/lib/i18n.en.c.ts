@@ -105,4 +105,39 @@ export const dictC: Record<string, string> = {
     "Multicoloured jumper wires with pin connectors",
   "Capacitors za electrolytic mchanganyiko zenye waya za risasi":
     "Assorted electrolytic capacitors with wire leads",
+  "Angalia vifaa": "View items",
+  "Bei kwa ombi": "Price on request",
+  "Hakuna kifaa kilicho stock kwa sasa kwenye kundi hili. Tunaweza kukutafutia.":
+    "Nothing in this group is in stock right now. We can source it for you.",
+  "Hatuna stock ya kifaa hiki sasa, lakini tunakitafuta kutoka kwa wasambazaji. Tuma ombi upate bei na muda.":
+    "We don't have this in stock right now, but we source it from suppliers. Send a request for a price and delivery time.",
+  Imeisha: "Out of stock",
+  Ipo: "Available",
+  "Ipo stock": "In stock",
+  "Kimeisha kwa sasa. Tuma ombi tukujulishe kikifika.":
+    "Sold out for now. Send a request and we'll tell you when it arrives.",
+  "Kwa oda": "On order",
+  Omba: "Request",
+  "Pata vifaa": "Get equipment",
+  "Tuma ombi ukieleza idadi unayohitaji.": "Send a request with the quantity you need.",
+  "Tuma orodha yako": "Send your list",
+  "Tunakutafutia kwa oda": "We source it on order",
+  "Zilizopo stock": "In stock",
+  "aina zipo stock sasa": "types in stock now",
+  zipo: "available",
+  "zipo stock": "in stock",
+  "bidhaa tofauti": "products",
+  "Chagua kategoria...": "Choose a category...",
+  "Aina ya kifaa": "Item type",
+  "Chagua aina...": "Choose a type...",
+  "Inaonyesha bidhaa hii chini ya aina sahihi kwenye Equipment Sourcing.":
+    "Shows this product under the right item on Equipment Sourcing.",
+  "Idadi iliyopo stock": "Quantity in stock",
+  "Weka 0 kama imeisha. Ukiacha wazi, itaonyeshwa kama ipo.":
+    "Enter 0 when sold out. Leave empty to show it as available.",
+  "Simamia bidhaa: kategoria, aina, bei, idadi iliyopo stock na picha. Bidhaa zilizochapishwa zinaonekana kwenye Equipment Sourcing pamoja na hali ya stock.":
+    "Manage products: category, type, price, quantity in stock and photos. Published products appear on Equipment Sourcing with their stock status.",
+  "Wanafunzi wa SwiftTech Tz wakiunganisha na kupima bodi za elektroniki pamoja na mwalimu wao maabarani":
+    "SwiftTech Tz students assembling and testing electronic boards with their instructor in the lab",
+  bidhaa: "product",
 };

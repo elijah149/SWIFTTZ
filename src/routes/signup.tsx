@@ -11,6 +11,7 @@ import { STUDY_YEARS } from "@/lib/hub";
 import { TeamPicker } from "@/components/hub/TeamPicker";
 import { photos } from "@/lib/photography";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({
@@ -289,14 +290,14 @@ function SignupPage() {
                 />
               </Field>
               <Field id="year" label={t("Mwaka wa masomo")}>
-                <select id="year" name="year" defaultValue="" className={inputClass}>
+                <NiceSelect id="year" name="year" defaultValue="" className={inputClass}>
                   <option value="">{t("Chagua...")}</option>
                   {STUDY_YEARS.map((y) => (
                     <option key={y} value={y}>
                       {t(y)}
                     </option>
                   ))}
-                </select>
+                </NiceSelect>
               </Field>
               <div className="sm:col-span-2">
                 <span className="mb-1.5 block text-sm font-medium">{t("Kiwango chako")}</span>

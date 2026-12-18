@@ -1,6 +1,7 @@
 import type { Category } from "@/lib/catalog";
 import { categoryPhotos } from "@/lib/photography";
 import { useI18n } from "@/lib/i18n";
+import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Reveal } from "./Reveal";
 import { ProductStage } from "./PhotoCards";
@@ -9,7 +10,17 @@ import { ProductStage } from "./PhotoCards";
  * Bento-style category gallery: product photos float over a soft brand glow,
  * lift and tilt on hover, with the category name and items on a glass panel.
  */
-export function CategoryGrid({ list }: { list: Category[] }) {
+export function CategoryGrid({
+  list,
+  onOpen,
+  summary,
+}: {
+  list: Category[];
+  /** When set, each card is a button that opens the category's item list. */
+  onOpen?: (category: Category) => void;
+  /** In-stock count per category slug, shown on the card. */
+  summary?: Record<string, { inStock: number; total: number }>;
+}) {
   const { t } = useI18n();
   return (
     <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -25,7 +36,13 @@ export function CategoryGrid({ list }: { list: Category[] }) {
             delay={(index % 3) * 90}
             className={cn(wide && "sm:col-span-2")}
           >
-            <article className="card-lift group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-card hover:border-primary/50">
+            <article
+              className={cn(
+                "card-lift group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-card hover:border-primary/50",
+                onOpen && "cursor-pointer focus-within:ring-2 focus-within:ring-primary/40",
+              )}
+              onClick={onOpen ? () => onOpen(c) : undefined}
+            >
               <ProductStage
                 photo={photo}
                 className={wide ? "aspect-[16/8]" : "aspect-[4/3]"}
@@ -41,7 +58,22 @@ export function CategoryGrid({ list }: { list: Category[] }) {
 
               {/* Info */}
               <div className="flex flex-1 flex-col p-5">
-                <h3 className="font-display text-xl font-semibold">{t(c.name)}</h3>
+                <h3 className="font-display text-xl font-semibold">
+                  {onOpen ? (
+                    <button
+                      type="button"
+                      className="text-left after:absolute after:inset-0 focus:outline-hidden"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpen(c);
+                      }}
+                    >
+                      {t(c.name)}
+                    </button>
+                  ) : (
+                    t(c.name)
+                  )}
+                </h3>
                 <ul className="mt-3 flex flex-wrap gap-1.5">
                   {shown.map((i) => (
                     <li
@@ -57,6 +89,27 @@ export function CategoryGrid({ list }: { list: Category[] }) {
                     </li>
                   )}
                 </ul>
+                {onOpen && (
+                  <div className="mt-auto flex items-center justify-between gap-2 pt-4 text-sm">
+                    {summary?.[c.slug] ? (
+                      <span className="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
+                        <span
+                          className={cn(
+                            "h-2 w-2 rounded-full",
+                            summary[c.slug]!.inStock > 0 ? "bg-emerald-500" : "bg-amber-500",
+                          )}
+                        />
+                        {summary[c.slug]!.inStock}/{summary[c.slug]!.total} {t("zipo stock")}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    <span className="inline-flex items-center gap-1 font-semibold text-primary">
+                      {t("Angalia vifaa")}
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
+                )}
               </div>
             </article>
           </Reveal>

@@ -3,7 +3,6 @@ import { useMyAvatar } from "@/lib/avatar";
 import {
   ChevronDown,
   GraduationCap,
-  Heart,
   LogOut,
   Menu,
   MessagesSquare,
@@ -27,7 +26,6 @@ import { SiteSearch } from "./SiteSearch";
 export const navItems = [
   { to: "/", label: "Mwanzo" },
   { to: "/sourcing", label: "Upatikanaji wa Vifaa" },
-  { to: "/components", label: "Vipengele" },
   { to: "/projects", label: "Miradi" },
   { to: "/academy", label: "Academy" },
   { to: "/library", label: "Maktaba" },
@@ -180,17 +178,6 @@ export function SiteHeader() {
               </Button>
             </>
           )}
-          <Button
-            asChild
-            variant="ghost"
-            size="icon"
-            className="hidden lg:inline-flex"
-            aria-label={t("Orodha ya matakwa")}
-          >
-            <Link to="/components">
-              <Heart className="h-5 w-5" />
-            </Link>
-          </Button>
           <Button
             asChild
             variant="ghost"

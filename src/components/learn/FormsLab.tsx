@@ -6,6 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/lib/i18n";
 import type { FormCheck, FormQType, FormsLab as Spec } from "@/lib/learn/types";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 type Q = {
   id: number;
@@ -152,11 +153,11 @@ export function FormsLab({ spec, onPass }: { spec: Spec; onPass: () => void }) {
                 <div className="mt-2 space-y-1.5">
                   {withOptions(q.type) ? (
                     q.type === "dropdown" ? (
-                      <select className="h-9 rounded border px-2">
+                      <NiceSelect className="h-9 rounded border px-2">
                         {q.options.map((o, i) => (
                           <option key={i}>{o}</option>
                         ))}
-                      </select>
+                      </NiceSelect>
                     ) : (
                       q.options.map((o, i) => (
                         <label key={i} className="flex items-center gap-2">
@@ -199,7 +200,7 @@ export function FormsLab({ spec, onPass }: { spec: Spec; onPass: () => void }) {
                     aria-label={`${t("Swali")} ${qi + 1}`}
                     className="h-10 min-w-0 flex-1 rounded bg-muted/50 px-3 text-sm outline-none focus:bg-muted"
                   />
-                  <select
+                  <NiceSelect
                     value={q.type}
                     onChange={(e) => updQ(q.id, { type: e.target.value as FormQType })}
                     className="h-10 rounded border bg-background px-2 text-sm"
@@ -210,7 +211,7 @@ export function FormsLab({ spec, onPass }: { spec: Spec; onPass: () => void }) {
                         {language === "en" ? x.en : x.sw}
                       </option>
                     ))}
-                  </select>
+                  </NiceSelect>
                 </div>
                 {withOptions(q.type) && (
                   <ul className="mt-3 space-y-1.5">

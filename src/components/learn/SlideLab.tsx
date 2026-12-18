@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import type { SlideCheck, SlideLab as Spec, SlideLayout } from "@/lib/learn/types";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 type Anim = { target: "title" | "body" | "image"; effect: string };
 type Slide = {
@@ -210,7 +211,7 @@ export function SlideLab({ spec, onPass }: { spec: Spec; onPass: () => void }) {
             gs ? "bg-[#fef7e0] dark:bg-amber-500/10" : "bg-[#c43e1c] text-white",
           )}
         >
-          <select
+          <NiceSelect
             aria-label={t("Slaidi mpya")}
             value=""
             onChange={(e) => {
@@ -227,7 +228,7 @@ export function SlideLab({ spec, onPass }: { spec: Spec; onPass: () => void }) {
                 {language === "en" ? l.en : l.sw}
               </option>
             ))}
-          </select>
+          </NiceSelect>
           <IconBtn
             label={t("Nakili slaidi")}
             onClick={() =>
@@ -306,7 +307,7 @@ export function SlideLab({ spec, onPass }: { spec: Spec; onPass: () => void }) {
             {s && (
               <div className="grid gap-2 rounded-lg bg-background p-3 text-sm">
                 <div className="flex flex-wrap gap-2">
-                  <select
+                  <NiceSelect
                     value={s.layout}
                     onChange={(e) => upd({ layout: e.target.value as SlideLayout })}
                     className="h-9 rounded-md border bg-background px-2"
@@ -317,7 +318,7 @@ export function SlideLab({ spec, onPass }: { spec: Spec; onPass: () => void }) {
                         {layoutName(l.id)}
                       </option>
                     ))}
-                  </select>
+                  </NiceSelect>
                   <input
                     value={s.title}
                     onChange={(e) => upd({ title: e.target.value })}
@@ -426,7 +427,7 @@ export function SlideLab({ spec, onPass }: { spec: Spec; onPass: () => void }) {
             {tab === "animations" && s && (
               <div className="space-y-2">
                 <div className="flex flex-wrap gap-1.5">
-                  <select
+                  <NiceSelect
                     value={newAnim.target}
                     onChange={(e) =>
                       setNewAnim((a) => ({ ...a, target: e.target.value as Anim["target"] }))
@@ -437,8 +438,8 @@ export function SlideLab({ spec, onPass }: { spec: Spec; onPass: () => void }) {
                     <option value="title">{t("Kichwa")}</option>
                     <option value="body">{t("Maudhui")}</option>
                     <option value="image">{t("Picha")}</option>
-                  </select>
-                  <select
+                  </NiceSelect>
+                  <NiceSelect
                     value={newAnim.effect}
                     onChange={(e) => setNewAnim((a) => ({ ...a, effect: e.target.value }))}
                     className="h-8 rounded border bg-background px-1.5 text-xs"
@@ -447,7 +448,7 @@ export function SlideLab({ spec, onPass }: { spec: Spec; onPass: () => void }) {
                     {EFFECTS.map((x) => (
                       <option key={x}>{x}</option>
                     ))}
-                  </select>
+                  </NiceSelect>
                   <Button
                     size="sm"
                     onClick={() =>

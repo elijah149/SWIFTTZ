@@ -45,6 +45,7 @@ import {
   type ServiceRow,
 } from "@/lib/db";
 import { useI18n } from "@/lib/i18n";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 const ICON_CHOICES = [
   "PenTool",
@@ -262,7 +263,7 @@ export function ServicesManager() {
                       </div>
                     </td>
                     <td className="px-3 py-2">
-                      <select
+                      <NiceSelect
                         value={row.availability}
                         onChange={(e) =>
                           void quickUpdate(row, {
@@ -276,7 +277,7 @@ export function ServicesManager() {
                             {t(SERVICE_AVAILABILITY[key].label)}
                           </option>
                         ))}
-                      </select>
+                      </NiceSelect>
                     </td>
                     <td className="px-3 py-2">
                       <Switch
@@ -343,7 +344,7 @@ export function ServicesManager() {
                   />
                 </Field>
                 <Field label={t("Hali")}>
-                  <select
+                  <NiceSelect
                     value={form.availability}
                     onChange={(e) =>
                       setForm({ ...form, availability: e.target.value as ServiceAvailability })
@@ -355,10 +356,10 @@ export function ServicesManager() {
                         {t(SERVICE_AVAILABILITY[key].label)}
                       </option>
                     ))}
-                  </select>
+                  </NiceSelect>
                 </Field>
                 <Field label={t("Ikoni")}>
-                  <select
+                  <NiceSelect
                     value={form.icon}
                     onChange={(e) => setForm({ ...form, icon: e.target.value })}
                     className={adminInput}
@@ -368,7 +369,7 @@ export function ServicesManager() {
                         {name}
                       </option>
                     ))}
-                  </select>
+                  </NiceSelect>
                 </Field>
                 <label className="flex items-center gap-2 self-end pb-2 text-sm">
                   <Switch
@@ -461,7 +462,7 @@ export function ServicesManager() {
                   />
                 )}
                 <Field label={t("Au tumia picha iliyopo kwenye website")}>
-                  <select
+                  <NiceSelect
                     value={form.photoKey}
                     onChange={(e) => setForm({ ...form, photoKey: e.target.value })}
                     className={adminInput}
@@ -472,7 +473,7 @@ export function ServicesManager() {
                         {key}
                       </option>
                     ))}
-                  </select>
+                  </NiceSelect>
                 </Field>
               </div>
               <DialogFooter>

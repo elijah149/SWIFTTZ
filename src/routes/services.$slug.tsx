@@ -27,6 +27,7 @@ import {
 import { db, type ServiceRow } from "@/lib/db";
 import { tStatic, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 export const Route = createFileRoute("/services/$slug")({
   head: () => ({ meta: [{ title: tStatic("Huduma — SwiftTech Tz") }] }),
@@ -368,13 +369,13 @@ function RequestForm({ service }: { service: ServiceRow }) {
                 <input type="hidden" name="budget" value="" />
               )}
               <FormField label={t("Unahitaji lini?")}>
-                <select name="timeline" defaultValue="" className={inputClass}>
+                <NiceSelect name="timeline" defaultValue="" className={inputClass}>
                   <option value="">{t("Chagua...")}</option>
                   <option value="Haraka (wiki hii)">{t("Haraka (wiki hii)")}</option>
                   <option value="Wiki 2–4">{t("Wiki 2–4")}</option>
                   <option value="Mwezi 1–3">{t("Mwezi 1–3")}</option>
                   <option value="Bado napanga">{t("Bado napanga")}</option>
-                </select>
+                </NiceSelect>
               </FormField>
             </div>
             <FormField label={t("Maelezo ya mahitaji yako")} error={errors["message"]}>

@@ -46,6 +46,7 @@ import { SKILL_LEVELS, STUDY_YEARS, skillLabel } from "@/lib/hub";
 import { photos } from "@/lib/photography";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 export type StudentProfile = {
   full_name: string;
@@ -453,7 +454,7 @@ export function EditProfileDialog({
             </label>
             <label className="grid gap-1.5 text-sm font-medium">
               {t("Mwaka wa masomo")}
-              <select
+              <NiceSelect
                 className={input}
                 value={draft.year_of_study}
                 onChange={(e) => set("year_of_study", e.target.value)}
@@ -464,11 +465,11 @@ export function EditProfileDialog({
                     {t(y)}
                   </option>
                 ))}
-              </select>
+              </NiceSelect>
             </label>
             <label className="grid gap-1.5 text-sm font-medium">
               {t("Kiwango cha ujuzi")}
-              <select
+              <NiceSelect
                 className={input}
                 value={draft.skill_level}
                 onChange={(e) => set("skill_level", e.target.value as HubSkillLevel)}
@@ -478,7 +479,7 @@ export function EditProfileDialog({
                     {t(s.label)}
                   </option>
                 ))}
-              </select>
+              </NiceSelect>
             </label>
           </div>
           <label className="grid gap-1.5 text-sm font-medium">

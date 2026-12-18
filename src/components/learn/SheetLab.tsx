@@ -29,6 +29,7 @@ import {
 } from "@/lib/learn/formula";
 import type { NumberFormatKind, SheetCheck, SheetLab as Spec } from "@/lib/learn/types";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 type Pos = { c: number; r: number };
 type Box = { c0: number; c1: number; r0: number; r1: number };
@@ -830,7 +831,7 @@ function ToolPanel({
     return wrap(
       "Highlight Cells Rules",
       <>
-        <select
+        <NiceSelect
           value={op}
           onChange={(e) => setOp(e.target.value as CfRule["op"])}
           className={sel}
@@ -839,7 +840,7 @@ function ToolPanel({
           <option value=">">{t("Kubwa kuliko")}</option>
           <option value="<">{t("Ndogo kuliko")}</option>
           <option value="=">{t("Sawa na")}</option>
-        </select>
+        </NiceSelect>
         <input
           value={val}
           onChange={(e) => setVal(e.target.value)}
@@ -886,20 +887,20 @@ function ToolPanel({
       ) : (
         <>
           <label className="text-xs">Rows</label>
-          <select value={rows} onChange={(e) => setRows(e.target.value)} className={sel}>
+          <NiceSelect value={rows} onChange={(e) => setRows(e.target.value)} className={sel}>
             <option value="">—</option>
             {headers.map((h) => (
               <option key={h}>{h}</option>
             ))}
-          </select>
+          </NiceSelect>
           <label className="text-xs">Values</label>
-          <select value={vals} onChange={(e) => setVals(e.target.value)} className={sel}>
+          <NiceSelect value={vals} onChange={(e) => setVals(e.target.value)} className={sel}>
             <option value="">—</option>
             {headers.map((h) => (
               <option key={h}>{h}</option>
             ))}
-          </select>
-          <select
+          </NiceSelect>
+          <NiceSelect
             value={fn}
             onChange={(e) => setFn(e.target.value as Pivot["fn"])}
             className={sel}
@@ -908,7 +909,7 @@ function ToolPanel({
             <option value="sum">Sum</option>
             <option value="count">Count</option>
             <option value="average">Average</option>
-          </select>
+          </NiceSelect>
           <Button size="sm" onClick={() => rows && vals && onPivot({ rows, values: vals, fn })}>
             <Table2 /> {t("Tengeneza")}
           </Button>

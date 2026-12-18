@@ -21,6 +21,7 @@ import { allLessons, loadLearnCourse } from "@/lib/learn";
 import { useLearnProgress } from "@/lib/learn/progress";
 import { LEVEL_META, pick } from "@/lib/learn/types";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 type Search = { lesson?: string | undefined; view?: "exam" | undefined };
 
@@ -281,7 +282,7 @@ function LearnPage() {
           {/* Mobile lesson picker */}
           <label className="block lg:hidden">
             <span className="sr-only">{t("Chagua somo")}</span>
-            <select
+            <NiceSelect
               value={lesson.id}
               onChange={(e) => go(lessons.findIndex((x) => x.id === e.target.value))}
               className="h-11 w-full rounded-xl border bg-card px-3 text-sm"
@@ -296,7 +297,7 @@ function LearnPage() {
                   ))}
                 </optgroup>
               ))}
-            </select>
+            </NiceSelect>
           </label>
           <div className="lg:hidden">
             <ExamButton />

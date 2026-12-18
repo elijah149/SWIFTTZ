@@ -36,6 +36,7 @@ import { formatDateTime } from "@/lib/format";
 import { buildBank, hasBank, BANK_TARGET, type BankQuestion } from "@/lib/question-bank";
 import { useI18n, type Language } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 function shuffle<T>(list: T[]): T[] {
   const a = [...list];
@@ -816,7 +817,7 @@ export function NotesSection({
               onConfirm={() => remove(active)}
             />
           </div>
-          <select
+          <NiceSelect
             aria-label={t("Kozi")}
             className="mt-3 h-9 w-full max-w-sm rounded-lg border border-input bg-background px-2 text-sm"
             value={active.course_id ?? ""}
@@ -828,7 +829,7 @@ export function NotesSection({
                 {courseText(c, language).title}
               </option>
             ))}
-          </select>
+          </NiceSelect>
           <textarea
             aria-label={t("Maandishi ya note")}
             className="mt-3 min-h-[300px] flex-1 resize-y rounded-2xl border border-input bg-background p-4 text-sm leading-relaxed focus:border-primary focus:outline-none"

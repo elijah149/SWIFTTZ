@@ -23,6 +23,7 @@ import {
 import { courseText } from "@/lib/academy";
 import type { CourseRow } from "@/lib/db";
 import { useI18n } from "@/lib/i18n";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 const ROLES: TeacherRole[] = ["lead", "instructor", "assistant"];
 
@@ -150,7 +151,7 @@ export function CourseTeachersDialog({
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">
                     {tc.full_name}
                   </span>
-                  <select
+                  <NiceSelect
                     className={select}
                     value={tc.role}
                     aria-label={t("Nafasi")}
@@ -161,7 +162,7 @@ export function CourseTeachersDialog({
                         {t(roleLabel(r))}
                       </option>
                     ))}
-                  </select>
+                  </NiceSelect>
                   <Button
                     variant="ghost"
                     size="icon"
@@ -201,7 +202,7 @@ export function CourseTeachersDialog({
             </p>
           ) : (
             <div className="mt-3 flex flex-wrap gap-2">
-              <select
+              <NiceSelect
                 className={`${select} min-w-0 flex-1`}
                 value={pick}
                 aria-label={t("Chagua mfanyakazi")}
@@ -215,8 +216,8 @@ export function CourseTeachersDialog({
                     {s.is_admin ? ` (${t("Admin")})` : ""}
                   </option>
                 ))}
-              </select>
-              <select
+              </NiceSelect>
+              <NiceSelect
                 className={select}
                 value={role}
                 aria-label={t("Nafasi")}
@@ -227,7 +228,7 @@ export function CourseTeachersDialog({
                     {t(roleLabel(r))}
                   </option>
                 ))}
-              </select>
+              </NiceSelect>
               <Button disabled={!pick || busy} onClick={() => void add()}>
                 <UserPlus /> {t("Ongeza")}
               </Button>

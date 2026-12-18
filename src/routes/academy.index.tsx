@@ -19,6 +19,7 @@ import {
 import type { CourseAvailability, CourseCategoryRow, CourseTrack } from "@/lib/db";
 import { tStatic, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 export const Route = createFileRoute("/academy/")({
   head: () => ({
@@ -230,7 +231,7 @@ function AcademyPage() {
             })}
           </div>
           <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            <select
+            <NiceSelect
               value={availability}
               onChange={(e) => setAvailability(e.target.value as typeof availability)}
               className="h-10 rounded-lg border border-input bg-card px-3 text-sm"
@@ -242,8 +243,8 @@ function AcademyPage() {
                   {t(COURSE_AVAILABILITY[key].label)}
                 </option>
               ))}
-            </select>
-            <select
+            </NiceSelect>
+            <NiceSelect
               value={level}
               onChange={(e) => setLevel(e.target.value as typeof level)}
               className="h-10 rounded-lg border border-input bg-card px-3 text-sm"
@@ -252,7 +253,7 @@ function AcademyPage() {
               <option value="all">{t("Ngazi zote")}</option>
               <option value="Beginner">{t("Anayeanza")}</option>
               <option value="Intermediate">{t("Kati")}</option>
-            </select>
+            </NiceSelect>
             {anyFilter && (
               <Button variant="ghost" size="sm" className="h-10" onClick={resetFilters}>
                 <X /> {t("Futa vichujio")}

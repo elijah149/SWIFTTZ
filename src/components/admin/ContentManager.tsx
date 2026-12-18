@@ -46,15 +46,25 @@ import type { ContentImage, ContentRow, ContentStatus, ContentTable } from "@/li
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { deleteUploadedImages } from "@/lib/image-upload";
 import { useI18n } from "@/lib/i18n";
+import { NiceSelect } from "@/components/ui/nice-select";
+
+export type FieldOption = { value: string; label: string };
 
 export type ContentExtraField = {
   key: "category" | "level" | "duration" | "price" | "stock";
   label: string;
-  type: "text" | "number";
+  type: "text" | "number" | "select";
   placeholder?: string;
   hint?: string;
   step?: string;
+  /** For type "select": fixed list, or a list built from the other fields' values. */
+  options?: FieldOption[] | ((extras: Record<string, string>) => FieldOption[]);
 };
+
+function fieldOptions(field: ContentExtraField, extras: Record<string, string>) {
+  if (!field.options) return [];
+  return typeof field.options === "function" ? field.options(extras) : field.options;
+}
 
 export type ContentConfig = {
   table: ContentTable;
@@ -227,7 +237,13 @@ export function ContentManager({ config }: { config: ContentConfig }) {
     if (field.key === "price") return formatMoney(row.price, language);
     if (field.key === "stock") return row.stock === null ? "—" : String(row.stock);
     const value = row[field.key];
-    return value ? String(value) : "—";
+    if (!value) return "—";
+    if (field.type === "select") {
+      const extras = { category: row.category ?? "", level: row.level ?? "" };
+      const match = fieldOptions(field, extras).find((o) => o.value === String(value));
+      if (match) return t(match.label);
+    }
+    return String(value);
   };
 
   return (
@@ -578,16 +594,47 @@ function ContentDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             {config.fields.map((field) => (
               <Field key={field.key} label={t(field.label)} htmlFor={`content-${field.key}`}>
-                <Input
-                  id={`content-${field.key}`}
-                  type={field.type}
-                  step={field.step}
-                  value={form.extras[field.key] ?? ""}
-                  onChange={(event) =>
-                    patch({ extras: { ...form.extras, [field.key]: event.target.value } })
-                  }
-                  placeholder={field.placeholder}
-                />
+                {field.type === "select" ? (
+                  (() => {
+                    const options = fieldOptions(field, form.extras);
+                    const current = form.extras[field.key] ?? "";
+                    const known = current === "" || options.some((o) => o.value === current);
+                    return (
+                      <NiceSelect
+                        id={`content-${field.key}`}
+                        value={current}
+                        onChange={(event) => {
+                          const next = { ...form.extras, [field.key]: event.target.value };
+                          // A new category resets the item type that belonged to the old one.
+                          if (field.key === "category") next["level"] = "";
+                          patch({ extras: next });
+                        }}
+                      >
+                        <option value="">{t(field.placeholder ?? "Chagua...")}</option>
+                        {!known && <option value={current}>{current}</option>}
+                        {options.map((o) => (
+                          <option key={o.value} value={o.value}>
+                            {t(o.label)}
+                          </option>
+                        ))}
+                      </NiceSelect>
+                    );
+                  })()
+                ) : (
+                  <Input
+                    id={`content-${field.key}`}
+                    type={field.type}
+                    step={field.step}
+                    value={form.extras[field.key] ?? ""}
+                    onChange={(event) =>
+                      patch({ extras: { ...form.extras, [field.key]: event.target.value } })
+                    }
+                    placeholder={field.placeholder}
+                  />
+                )}
+                {field.hint && (
+                  <p className="mt-1 text-xs text-muted-foreground">{t(field.hint)}</p>
+                )}
               </Field>
             ))}
             <Field label={t("Hali")} htmlFor="content-status">

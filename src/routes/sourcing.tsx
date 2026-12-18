@@ -15,7 +15,9 @@ import { CategoryGrid } from "@/components/site/CategoryGrid";
 import { ContentGrid } from "@/components/site/PublishedCards";
 import { Reveal } from "@/components/site/Reveal";
 import { Button } from "@/components/ui/button";
-import { categories } from "@/lib/catalog";
+import { useMemo, useState } from "react";
+import { categories, type Category } from "@/lib/catalog";
+import { CategoryStockSheet, stockSummary } from "@/components/site/CategoryStock";
 import { usePublishedContent } from "@/lib/public-content";
 import { tStatic, useI18n } from "@/lib/i18n";
 
@@ -41,6 +43,11 @@ export const Route = createFileRoute("/sourcing")({
 function Page() {
   const { t } = useI18n();
   const { rows } = usePublishedContent("products");
+  const [openCategory, setOpenCategory] = useState<Category | null>(null);
+  const summary = useMemo(
+    () => Object.fromEntries(categories.map((c) => [c.slug, stockSummary(c, rows)])),
+    [rows],
+  );
 
   return (
     <>
@@ -129,10 +136,17 @@ function Page() {
               </Link>
             </Button>
           </Reveal>
-          <CategoryGrid list={categories.filter((c) => c.division !== "networking")} />
+          <CategoryGrid list={categories} onOpen={setOpenCategory} summary={summary} />
+          <CategoryStockSheet
+            category={openCategory}
+            products={rows}
+            onClose={() => setOpenCategory(null)}
+          />
           {rows.length > 0 && (
             <div className="space-y-5 pt-6">
-              <h3 className="font-display text-2xl font-bold">{t("Vifaa vilivyopo sasa")}</h3>
+              <h3 id="in-stock" className="font-display text-2xl font-bold">
+                {t("Vifaa vilivyopo sasa")}
+              </h3>
               <ContentGrid rows={rows} table="products" />
             </div>
           )}

@@ -323,6 +323,13 @@ export const photos = {
     770,
     true,
   ),
+  studentsElectronicsLab: local(
+    "students-electronics-lab.jpg",
+    "Wanafunzi wa SwiftTech Tz wakiunganisha na kupima bodi za elektroniki pamoja na mwalimu wao maabarani",
+    1080,
+    723,
+    true,
+  ),
   workshopTeam: local(
     "workshop-team.jpg",
     "Timu ya wanafunzi wakijenga gari-roboti pamoja kwenye karakana",

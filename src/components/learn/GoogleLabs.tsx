@@ -10,6 +10,7 @@ import type {
   ShareRole,
 } from "@/lib/learn/types";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 const has = (a: string, b: string) => a.toLowerCase().includes(b.toLowerCase());
 
@@ -246,7 +247,7 @@ export function ShareLab({ spec, onPass }: { spec: ShareSpec; onPass: () => void
             placeholder={t("Ongeza watu kwa barua pepe")}
             className="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm"
           />
-          <select
+          <NiceSelect
             value={role}
             onChange={(e) => setRole(e.target.value as ShareRole)}
             className={sel}
@@ -257,7 +258,7 @@ export function ShareLab({ spec, onPass }: { spec: ShareSpec; onPass: () => void
                 {t(ROLE_LABEL[r])}
               </option>
             ))}
-          </select>
+          </NiceSelect>
           <Button onClick={add} className="bg-[#0b57d0] hover:bg-[#0b57d0]/90">
             <UserPlus /> {t("Ongeza")}
           </Button>
@@ -277,7 +278,7 @@ export function ShareLab({ spec, onPass }: { spec: ShareSpec; onPass: () => void
                 {p.email[0]?.toUpperCase()}
               </span>
               <span className="min-w-0 flex-1 truncate">{p.email}</span>
-              <select
+              <NiceSelect
                 value={p.role}
                 onChange={(e) =>
                   setS((x) => ({
@@ -294,7 +295,7 @@ export function ShareLab({ spec, onPass }: { spec: ShareSpec; onPass: () => void
                     {t(ROLE_LABEL[r])}
                   </option>
                 ))}
-              </select>
+              </NiceSelect>
               <button
                 type="button"
                 aria-label={t("Ondoa")}
@@ -310,16 +311,16 @@ export function ShareLab({ spec, onPass }: { spec: ShareSpec; onPass: () => void
         <p className="mt-5 text-sm font-medium">{t("Ufikiaji wa jumla")}</p>
         <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-muted/50 p-3 text-sm">
           <Link2 className="size-4" />
-          <select
+          <NiceSelect
             value={s.access}
             onChange={(e) => setS((x) => ({ ...x, access: e.target.value as Share["access"] }))}
             className={sel}
           >
             <option value="restricted">{t("Imezuiliwa (walioongezwa tu)")}</option>
             <option value="anyone">{t("Yeyote mwenye kiungo")}</option>
-          </select>
+          </NiceSelect>
           {s.access === "anyone" && (
-            <select
+            <NiceSelect
               value={s.linkRole}
               onChange={(e) => setS((x) => ({ ...x, linkRole: e.target.value as ShareRole }))}
               className={sel}
@@ -329,7 +330,7 @@ export function ShareLab({ spec, onPass }: { spec: ShareSpec; onPass: () => void
                   {t(ROLE_LABEL[r])}
                 </option>
               ))}
-            </select>
+            </NiceSelect>
           )}
         </div>
       </div>
@@ -437,7 +438,7 @@ export function CalendarLab({ spec, onPass }: { spec: CalSpec; onPass: () => voi
             className={sel}
             aria-label={t("Tarehe")}
           />
-          <select
+          <NiceSelect
             value={e.start}
             onChange={(x) => upd({ start: x.target.value })}
             className={sel}
@@ -446,9 +447,9 @@ export function CalendarLab({ spec, onPass }: { spec: CalSpec; onPass: () => voi
             {times.map((h) => (
               <option key={h}>{h}</option>
             ))}
-          </select>
+          </NiceSelect>
           <span>–</span>
-          <select
+          <NiceSelect
             value={e.end}
             onChange={(x) => upd({ end: x.target.value })}
             className={sel}
@@ -457,7 +458,7 @@ export function CalendarLab({ spec, onPass }: { spec: CalSpec; onPass: () => voi
             {times.map((h) => (
               <option key={h}>{h}</option>
             ))}
-          </select>
+          </NiceSelect>
         </div>
         <Button
           variant={e.meet ? "secondary" : "outline"}

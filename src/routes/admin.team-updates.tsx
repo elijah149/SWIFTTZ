@@ -30,6 +30,7 @@ import { formatDateTime } from "@/lib/format";
 import { tStatic, useI18n } from "@/lib/i18n";
 import { TEAM_UPDATE_KINDS, TEAM_UPDATE_KIND_LIST, isUpcoming } from "@/lib/teams";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 export const Route = createFileRoute("/admin/team-updates")({
   head: () => ({
@@ -490,7 +491,7 @@ function TeamUpdatesPage() {
         <label htmlFor="tu-filter" className="text-sm font-medium">
           {t("Timu")}
         </label>
-        <select
+        <NiceSelect
           id="tu-filter"
           className={cn(adminInput, "w-auto min-w-56")}
           value={teamFilter}
@@ -502,7 +503,7 @@ function TeamUpdatesPage() {
               {t(x.name)}
             </option>
           ))}
-        </select>
+        </NiceSelect>
       </div>
 
       {error ? (

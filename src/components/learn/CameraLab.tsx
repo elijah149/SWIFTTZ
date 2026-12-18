@@ -4,6 +4,7 @@ import { LabShell } from "@/components/learn/LabShell";
 import { useI18n } from "@/lib/i18n";
 import type { CameraCheck, CameraLab as Spec, CameraScene } from "@/lib/learn/types";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 const ISOS = [50, 100, 200, 400, 800, 1600, 3200, 6400];
 const SHUTTERS = [2000, 1000, 500, 250, 125, 60, 30, 15, 8, 4, 2, 1];
@@ -369,7 +370,7 @@ export function CameraLab({ spec, onPass }: { spec: Spec; onPass: () => void }) 
         <div className="grid grid-cols-2 gap-2 p-3 text-xs sm:grid-cols-4">
           <label className="flex flex-col gap-1">
             ISO
-            <select
+            <NiceSelect
               className={sel}
               value={s.iso}
               onChange={(e) => setS((x) => ({ ...x, iso: Number(e.target.value) }))}
@@ -380,11 +381,11 @@ export function CameraLab({ spec, onPass }: { spec: Spec; onPass: () => void }) 
                   {v}
                 </option>
               ))}
-            </select>
+            </NiceSelect>
           </label>
           <label className="flex flex-col gap-1">
             {t("Kasi ya shutter")}
-            <select
+            <NiceSelect
               className={sel}
               value={s.sh}
               onChange={(e) => setS((x) => ({ ...x, sh: Number(e.target.value) }))}
@@ -395,11 +396,11 @@ export function CameraLab({ spec, onPass }: { spec: Spec; onPass: () => void }) 
                   {v === 1 ? "1s" : `1/${v}`}
                 </option>
               ))}
-            </select>
+            </NiceSelect>
           </label>
           <label className="flex flex-col gap-1">
             {t("Aperture (Portrait)")}
-            <select
+            <NiceSelect
               className={sel}
               value={s.f}
               onChange={(e) => setS((x) => ({ ...x, f: Number(e.target.value) }))}
@@ -410,11 +411,11 @@ export function CameraLab({ spec, onPass }: { spec: Spec; onPass: () => void }) 
                   f/{v}
                 </option>
               ))}
-            </select>
+            </NiceSelect>
           </label>
           <label className="flex flex-col gap-1">
             WB
-            <select
+            <NiceSelect
               className={sel}
               value={s.wb}
               onChange={(e) => setS((x) => ({ ...x, wb: e.target.value as S["wb"] }))}
@@ -425,7 +426,7 @@ export function CameraLab({ spec, onPass }: { spec: Spec; onPass: () => void }) 
                   {v}
                 </option>
               ))}
-            </select>
+            </NiceSelect>
           </label>
         </div>
         <div className="flex items-center justify-center gap-2 pb-4">

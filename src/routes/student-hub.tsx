@@ -487,8 +487,8 @@ function Page() {
                 {
                   icon: CircuitBoard,
                   title: "Vipengele na kits za vitendo",
-                  to: "/components" as const,
-                  action: "Angalia vipengele",
+                  to: "/sourcing" as const,
+                  action: "Angalia vifaa",
                 },
                 {
                   icon: GraduationCap,

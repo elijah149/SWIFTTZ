@@ -10,6 +10,7 @@ import { courseText } from "@/lib/academy";
 import { db, dbErrorMessage, type CourseRow, type LibraryQuestionRow } from "@/lib/db";
 import { tStatic, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 export const Route = createFileRoute("/admin/library")({
   head: () => ({
@@ -180,7 +181,7 @@ function LibraryAdmin() {
           </div>
           <div className="space-y-4">
             <Field label={t("Kozi")} htmlFor="lq-course">
-              <select
+              <NiceSelect
                 id="lq-course"
                 className={adminInput}
                 value={draft.course_id}
@@ -191,7 +192,7 @@ function LibraryAdmin() {
                     {courseName[c.id]}
                   </option>
                 ))}
-              </select>
+              </NiceSelect>
             </Field>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label={t("Swali (Kiswahili)")} htmlFor="lq-q">
@@ -330,7 +331,7 @@ function LibraryAdmin() {
         <label htmlFor="lq-filter" className="text-sm font-medium">
           {t("Kozi")}
         </label>
-        <select
+        <NiceSelect
           id="lq-filter"
           className={cn(adminInput, "w-auto min-w-64")}
           value={filter}
@@ -342,7 +343,7 @@ function LibraryAdmin() {
               {courseName[c.id]} ({rows.filter((r) => r.course_id === c.id).length})
             </option>
           ))}
-        </select>
+        </NiceSelect>
       </div>
 
       {loading ? (

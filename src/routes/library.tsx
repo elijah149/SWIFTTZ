@@ -26,6 +26,7 @@ import { ALL_TOOLS, TOOLS_FOR_CATEGORY, type ToolId } from "@/lib/library-tools"
 import { photos } from "@/lib/photography";
 import { BANK_TARGET, hasBank } from "@/lib/question-bank";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 type Tab = "tools" | "practice" | "materials" | "notes";
 const TABS: Tab[] = ["tools", "practice", "materials", "notes"];
@@ -238,7 +239,7 @@ function LibraryPage() {
               {t("Kozi")}
             </label>
             <GraduationCap className="h-4 w-4 shrink-0 text-primary" aria-hidden />
-            <select
+            <NiceSelect
               id="library-course"
               className="h-10 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm md:w-72 md:flex-none"
               value={course?.slug ?? ""}
@@ -254,7 +255,7 @@ function LibraryPage() {
                   ))}
                 </optgroup>
               ))}
-            </select>
+            </NiceSelect>
           </div>
         </div>
       </div>

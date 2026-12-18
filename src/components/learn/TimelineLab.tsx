@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import type { TimelineCheck, TimelineClip, TimelineLab as Spec } from "@/lib/learn/types";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 type Clip = TimelineClip & {
   inP: number;
@@ -376,7 +377,7 @@ export function TimelineLab({ spec, onPass }: { spec: Spec; onPass: () => void }
                 <Type /> {t("Ongeza")}
               </Button>
             </div>
-            <select
+            <NiceSelect
               value={s.music ?? ""}
               onChange={(e) =>
                 setS((x) => ({ ...x, exported: null, music: e.target.value || null }))
@@ -388,7 +389,7 @@ export function TimelineLab({ spec, onPass }: { spec: Spec; onPass: () => void }
               {TRACKS.map((m) => (
                 <option key={m}>{m}</option>
               ))}
-            </select>
+            </NiceSelect>
             <label className="flex items-center gap-2">
               <span className="w-24 text-white/70">
                 {t("Sauti ya muziki")} {s.musicVol}%
@@ -418,7 +419,7 @@ export function TimelineLab({ spec, onPass }: { spec: Spec; onPass: () => void }
           <div className="space-y-2">
             <p className="font-semibold">{t("Hamisha (Export)")}</p>
             <div className="flex gap-1">
-              <select
+              <NiceSelect
                 value={res}
                 onChange={(e) => setRes(e.target.value)}
                 className="h-8 flex-1 rounded bg-white/10 px-2"
@@ -427,8 +428,8 @@ export function TimelineLab({ spec, onPass }: { spec: Spec; onPass: () => void }
                 {["480p", "720p", "1080p", "4K"].map((r) => (
                   <option key={r}>{r}</option>
                 ))}
-              </select>
-              <select
+              </NiceSelect>
+              <NiceSelect
                 value={fps}
                 onChange={(e) => setFps(Number(e.target.value))}
                 className="h-8 flex-1 rounded bg-white/10 px-2"
@@ -439,7 +440,7 @@ export function TimelineLab({ spec, onPass }: { spec: Spec; onPass: () => void }
                     {r} fps
                   </option>
                 ))}
-              </select>
+              </NiceSelect>
             </div>
             <Button
               size="sm"

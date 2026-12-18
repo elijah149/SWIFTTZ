@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import type { DesignCheck, DesignEl, DesignLab as Spec } from "@/lib/learn/types";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 const PRESETS: [string, number, number][] = [
   ["Instagram post 1080×1080", 1080, 1080],
@@ -278,7 +279,7 @@ export function DesignLab({ spec, onPass }: { spec: Spec; onPass: () => void }) 
     >
       <div className="overflow-hidden rounded-xl border bg-background shadow-sm">
         <div className="flex flex-wrap items-center gap-1 border-b bg-[#7d2ae8] px-2 py-1.5 text-xs text-white">
-          <select
+          <NiceSelect
             aria-label={t("Ukubwa wa ukurasa")}
             value={`${W}x${H}`}
             onChange={(e) => {
@@ -296,7 +297,7 @@ export function DesignLab({ spec, onPass }: { spec: Spec; onPass: () => void }) 
                 {n}
               </option>
             ))}
-          </select>
+          </NiceSelect>
           {(
             [
               ["text", Type, t("Ongeza maandishi")],
@@ -485,7 +486,7 @@ export function DesignLab({ spec, onPass }: { spec: Spec; onPass: () => void }) 
                       className="w-full rounded border bg-background px-2 py-1 text-sm"
                     />
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <select
+                      <NiceSelect
                         value={cur.font ?? "Inter"}
                         onChange={(e) => upd({ font: e.target.value })}
                         className={field}
@@ -494,7 +495,7 @@ export function DesignLab({ spec, onPass }: { spec: Spec; onPass: () => void }) 
                         {FONTS.map((f) => (
                           <option key={f}>{f}</option>
                         ))}
-                      </select>
+                      </NiceSelect>
                       <input
                         type="number"
                         min={8}

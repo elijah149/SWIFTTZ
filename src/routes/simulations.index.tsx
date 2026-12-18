@@ -46,6 +46,7 @@ import {
   useSimulations,
 } from "@/lib/simulations";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 type SimSearch = { category?: SimulationCategory | undefined };
 
@@ -886,7 +887,7 @@ function SubmitDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block space-y-1.5 text-sm font-medium">
               <span>{t("Kundi")}</span>
-              <select
+              <NiceSelect
                 className={input}
                 value={category}
                 onChange={(e) => setCategory(e.target.value as SimulationCategory)}
@@ -896,11 +897,11 @@ function SubmitDialog({
                     {t(c.label)}
                   </option>
                 ))}
-              </select>
+              </NiceSelect>
             </label>
             <label className="block space-y-1.5 text-sm font-medium">
               <span>{t("Kozi (si lazima)")}</span>
-              <select
+              <NiceSelect
                 className={input}
                 value={courseId}
                 onChange={(e) => setCourseId(e.target.value)}
@@ -911,7 +912,7 @@ function SubmitDialog({
                     {courseText(c, language).title}
                   </option>
                 ))}
-              </select>
+              </NiceSelect>
             </label>
           </div>
           <label className="block space-y-1.5 text-sm font-medium">

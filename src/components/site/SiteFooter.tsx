@@ -12,7 +12,6 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     title: "Vifaa na Miradi",
     links: [
       { to: "/sourcing", label: "Upatikanaji wa Vifaa" },
-      { to: "/components", label: "Vipengele" },
       { to: "/projects", label: "Miradi" },
     ],
   },

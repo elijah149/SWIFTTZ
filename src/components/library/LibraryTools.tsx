@@ -29,6 +29,7 @@ import {
   type ToolId,
 } from "@/lib/library-tools";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 export const TOOL_META: Record<ToolId, { title: string; text: string; icon: LucideIcon }> = {
   calculator: {
@@ -320,17 +321,17 @@ function BandPicker({
   return (
     <label className="grid gap-1 text-xs font-medium text-muted-foreground">
       {label}
-      <select
+      <NiceSelect
         className={field}
         value={value.key}
         onChange={(e) => onChange(options.find((o) => o.key === e.target.value)!)}
       >
         {options.map((o) => (
-          <option key={o.key} value={o.key}>
+          <option key={o.key} value={o.key} data-swatch={o.hex}>
             {language === "en" ? o.en : o.sw}
           </option>
         ))}
-      </select>
+      </NiceSelect>
     </label>
   );
 }
@@ -479,7 +480,7 @@ function RcTool() {
         <Input label="R" value={r} onChange={setR} unit="Ω" />
         <div className="grid grid-cols-[1fr_auto] items-end gap-1">
           <Input label="C" value={c} onChange={setC} />
-          <select
+          <NiceSelect
             aria-label={t("Kipimo")}
             className={cn(field, "w-20")}
             value={unit}
@@ -487,7 +488,7 @@ function RcTool() {
           >
             <option value="uF">µF</option>
             <option value="nF">nF</option>
-          </select>
+          </NiceSelect>
         </div>
       </div>
       {res && (
@@ -552,13 +553,13 @@ function SubnetTool() {
         <Input label={t("Anwani ya IP")} value={ip} onChange={setIp} />
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
           CIDR
-          <select className={field} value={prefix} onChange={(e) => setPrefix(e.target.value)}>
+          <NiceSelect className={field} value={prefix} onChange={(e) => setPrefix(e.target.value)}>
             {Array.from({ length: 25 }, (_, i) => i + 8).map((p) => (
               <option key={p} value={p}>
                 /{p}
               </option>
             ))}
-          </select>
+          </NiceSelect>
         </label>
       </div>
       {res ? (
@@ -590,7 +591,7 @@ function BasesTool() {
         <Input label={t("Namba")} value={value} onChange={setValue} />
         <label className="grid gap-1 text-xs font-medium text-muted-foreground">
           {t("Kutoka")}
-          <select
+          <NiceSelect
             className={field}
             value={from}
             onChange={(e) => setFrom(Number(e.target.value) as 2 | 8 | 10 | 16)}
@@ -599,7 +600,7 @@ function BasesTool() {
             <option value={8}>Octal</option>
             <option value={10}>Decimal</option>
             <option value={16}>Hex</option>
-          </select>
+          </NiceSelect>
         </label>
       </div>
       {res ? (

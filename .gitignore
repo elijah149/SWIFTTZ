@@ -37,3 +37,4 @@ supabase/.branches
 .idea
 .DS_Store
 *.sw?
+.env*

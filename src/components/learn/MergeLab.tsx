@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { pickAny, type MergeCheck, type MergeLab as Spec } from "@/lib/learn/types";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 const fill = (tpl: string, rec: Record<string, string>) =>
   tpl.replace(/«([^»]+)»/g, (_m, k: string) => rec[k] ?? `«${k}»`);
@@ -74,7 +75,7 @@ export function MergeLab({ spec, onPass }: { spec: Spec; onPass: () => void }) {
       <div className="overflow-hidden rounded-xl border bg-background shadow-sm">
         <div className="flex flex-wrap items-center gap-2 border-b bg-[#2b579a] px-3 py-2 text-xs text-white">
           <span className="font-semibold">Mailings</span>
-          <select
+          <NiceSelect
             aria-label={t("Ingiza sehemu ya kuunganisha")}
             value=""
             onChange={(e) => e.target.value && insert(e.target.value)}
@@ -86,7 +87,7 @@ export function MergeLab({ spec, onPass }: { spec: Spec; onPass: () => void }) {
                 «{f}»
               </option>
             ))}
-          </select>
+          </NiceSelect>
           <button
             type="button"
             onClick={() => {

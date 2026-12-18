@@ -53,6 +53,7 @@ import {
 } from "@/lib/netsim";
 import { cn } from "@/lib/utils";
 import type { BuiltinProps, Goal } from "./types";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 export { NETWORK_GOALS } from "./goals";
 
@@ -391,7 +392,7 @@ export function NetworkLab({ onGoal }: BuiltinProps) {
           </Button>
         ))}
         <span className="ml-auto flex min-w-0 max-w-full items-center gap-2">
-          <select
+          <NiceSelect
             value={scen}
             onChange={(e) => loadScenario(e.target.value as ScenarioId)}
             className="h-9 min-w-0 max-w-full flex-1 truncate rounded-lg border border-border bg-background px-2 text-sm"
@@ -402,7 +403,7 @@ export function NetworkLab({ onGoal }: BuiltinProps) {
                 {L(s.name)}
               </option>
             ))}
-          </select>
+          </NiceSelect>
           <Button
             type="button"
             size="sm"

@@ -53,6 +53,7 @@ import {
 } from "@/lib/course-materials";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { NiceSelect } from "@/components/ui/nice-select";
 
 type LessonForm = {
   id: string | null;
@@ -390,7 +391,7 @@ export function LessonsDialog({ course, onClose }: { course: CourseRow; onClose:
                     />
                   </Field>
                   <Field label={t("Aina")}>
-                    <select
+                    <NiceSelect
                       value={lesson.kind}
                       onChange={(e) => setLesson({ ...lesson, kind: e.target.value as LessonKind })}
                       className={adminInput}
@@ -399,7 +400,7 @@ export function LessonsDialog({ course, onClose }: { course: CourseRow; onClose:
                       <option value="reading">{t("Kusoma")}</option>
                       <option value="exercise">{t("Zoezi")}</option>
                       <option value="quiz">{t("Maswali")}</option>
-                    </select>
+                    </NiceSelect>
                   </Field>
                   <Field label={t("Dakika")}>
                     <input
@@ -643,7 +644,7 @@ export function LessonsDialog({ course, onClose }: { course: CourseRow; onClose:
                   />
                 </Field>
                 <Field label={t("Aina")}>
-                  <select
+                  <NiceSelect
                     value={mat.kind}
                     onChange={(e) => setMat({ ...mat, kind: e.target.value as MaterialKind })}
                     className={adminInput}
@@ -652,7 +653,7 @@ export function LessonsDialog({ course, onClose }: { course: CourseRow; onClose:
                     <option value="slides">Slides</option>
                     <option value="file">{t("Faili")}</option>
                     <option value="link">Link</option>
-                  </select>
+                  </NiceSelect>
                 </Field>
                 {source === "link" && (
                   <Field

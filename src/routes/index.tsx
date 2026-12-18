@@ -126,8 +126,8 @@ function Index() {
             </p>
             <div className="animate-fade-up mt-8 flex flex-wrap gap-3" style={delayStyle(270)}>
               <Button asChild size="lg" className="shadow-lg shadow-primary/25">
-                <Link to="/components">
-                  {t("Nunua vipengele")} <ArrowRight />
+                <Link to="/sourcing">
+                  {t("Pata vifaa")} <ArrowRight />
                 </Link>
               </Button>
               <Button
@@ -203,12 +203,12 @@ function Index() {
       <StatsBand equipmentGroups={categories.filter((c) => c.division !== "networking").length} />
 
       <Reveal as="section" className="mx-auto max-w-7xl px-4 py-16">
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {divisions.map((d) => (
             <Link
               key={d.title}
               to={d.to}
-              className="card-lift group rounded-2xl border border-border bg-card p-4 last:col-span-2 hover:border-primary sm:p-5 lg:last:col-span-1"
+              className="card-lift group rounded-2xl border border-border bg-card p-4 hover:border-primary sm:p-5"
             >
               <d.icon className="h-7 w-7 text-primary" />
               <h3 className="mt-3 font-display font-semibold">{t(d.title)}</h3>
@@ -263,7 +263,7 @@ function Index() {
             </Button>
           </div>
           <div>
-            <PhotoCard photo={photos.studentsLab} className="mb-6 aspect-[16/9]" />
+            <PhotoCard photo={photos.studentsElectronicsLab} className="mb-6 aspect-[16/9]" />
             <ol className="grid gap-3">
               {[
                 "Chagua mradi",
