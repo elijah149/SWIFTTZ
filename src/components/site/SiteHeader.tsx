@@ -32,6 +32,7 @@ export const navItems = [
   { to: "/simulations", label: "Simulation" },
   { to: "/student-hub", label: "Kituo cha Mwanafunzi" },
   { to: "/services", label: "Huduma Zetu" },
+  { to: "/news", label: "Habari" },
   { to: "/about", label: "Kuhusu" },
   { to: "/contact", label: "Mawasiliano" },
 ] as const;

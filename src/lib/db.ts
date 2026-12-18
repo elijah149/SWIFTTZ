@@ -608,7 +608,38 @@ export type SimulationRow = {
 
 export type SimulationFeedRow = SimulationRow & { submitter_name: string };
 
+export type NewsVideo =
+  | { kind: "upload"; path: string; title?: string | null }
+  | { kind: "link"; url: string; title?: string | null };
+
+export type NewsCategory = "habari" | "matukio" | "matangazo" | "mafanikio";
+
+export type NewsRow = {
+  id: string;
+  title: string;
+  title_en: string | null;
+  slug: string;
+  summary: string | null;
+  summary_en: string | null;
+  body: string | null;
+  body_en: string | null;
+  category: NewsCategory;
+  event_date: string | null;
+  location: string | null;
+  cover_image: string | null;
+  images: ContentImage[];
+  videos: NewsVideo[];
+  status: ContentStatus;
+  featured: boolean;
+  created_by: string | null;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+  published_at: string | null;
+};
+
 type AdminTables = {
+  news_posts: TableDef<NewsRow>;
   simulations: TableDef<SimulationRow>;
   team_updates: TableDef<TeamUpdateRow>;
   team_meetings: TableDef<TeamMeetingRow>;
@@ -738,6 +769,9 @@ export const BUCKETS: Record<"projects" | ContentTable, string> = {
   services: "service-images",
   courses: "course-images",
 };
+
+/** Public bucket for news photos and videos. */
+export const NEWS_BUCKET = "news-media";
 
 /** Bucket for Student Hub post photos. */
 export const HUB_BUCKET = "hub-images";

@@ -10,6 +10,7 @@ import {
   FlaskConical,
   MailCheck,
   Megaphone,
+  Newspaper,
   MessagesSquare,
   Package,
   ServerCog,
@@ -59,6 +60,7 @@ const NAV_MAIN: NavItem[] = [
 ];
 
 const NAV_CONTENT: NavItem[] = [
+  { to: "/admin/news", label: "Habari na Matukio", icon: Newspaper },
   { to: "/admin/projects", label: "Miradi", icon: Wrench },
   { to: "/admin/products", label: "Bidhaa / Duka", icon: ShoppingBag },
   { to: "/admin/services", label: "Huduma", icon: ServerCog },

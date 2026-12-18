@@ -29,6 +29,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     title: "Kampuni",
     links: [
       { to: "/services", label: "Huduma Zetu" },
+      { to: "/news", label: "Habari na Matukio" },
       { to: "/about", label: "Kuhusu" },
       { to: "/contact", label: "Mawasiliano" },
     ],

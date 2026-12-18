@@ -20,6 +20,8 @@ import { CategoryGrid } from "@/components/site/CategoryGrid";
 import { TeamsShowcase } from "@/components/site/TeamsShowcase";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { StatsBand } from "@/components/site/StatsBand";
+import { NewsCard } from "@/components/news/NewsParts";
+import { usePublishedNews } from "@/lib/news";
 import { categories, divisions, services } from "@/lib/catalog";
 import { photos } from "@/lib/photography";
 import { PhotoCard } from "@/components/site/PhotoCards";
@@ -58,7 +60,7 @@ function SectionTitle({
 }: {
   eyebrow: string;
   title: string;
-  to?: "/sourcing" | "/projects" | "/services" | "/academy";
+  to?: "/sourcing" | "/projects" | "/services" | "/academy" | "/news";
   cta?: string;
 }) {
   return (
@@ -367,7 +369,39 @@ function Index() {
         </div>
       </Reveal>
 
+      <LatestNews />
+
       <NewsletterSignup />
     </>
+  );
+}
+
+/** Latest three published stories; hidden until the first one is published. */
+function LatestNews() {
+  const { t } = useI18n();
+  const { rows } = usePublishedNews(3);
+  if (rows.length === 0) return null;
+  return (
+    <Reveal as="section" className="mx-auto max-w-7xl px-4 py-16">
+      <SectionTitle
+        eyebrow={t("Habari na Matukio")}
+        title={t("Yanayojiri karibuni.")}
+        to="/news"
+        cta={t("Habari zote")}
+      />
+      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {rows.map((row) => (
+          <li key={row.id}>
+            <NewsCard row={row} />
+          </li>
+        ))}
+      </ul>
+      <Link
+        to="/news"
+        className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-primary sm:hidden"
+      >
+        {t("Habari zote")} <ArrowRight className="h-4 w-4" />
+      </Link>
+    </Reveal>
   );
 }
