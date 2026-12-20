@@ -16,6 +16,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { WhatsAppFab } from "@/components/site/WhatsAppFab";
+import { InstallBanner } from "@/components/site/InstallApp";
+import { registerServiceWorker } from "@/lib/pwa";
 import { BackToTop, RouteProgress, SkipLink } from "@/components/site/SiteChrome";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
@@ -83,6 +85,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const { t } = useI18n();
   console.error(error);
   const router = useRouter();
+  const errorText = error instanceof Error ? error.message : error ? String(error) : "";
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -96,6 +99,14 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <p className="mt-2 text-sm text-muted-foreground">
           {t("Kuna tatizo. Jaribu ku-refresh au rudi mwanzo.")}
         </p>
+        {errorText ? (
+          <details className="mt-4 rounded-md border border-border bg-muted/40 p-3 text-left text-xs text-muted-foreground">
+            <summary className="cursor-pointer font-medium text-foreground">
+              {t("Maelezo ya hitilafu")}
+            </summary>
+            <code className="mt-2 block break-words">{errorText}</code>
+          </details>
+        ) : null}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -122,8 +133,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
+      // The site has its own SW/EN switch. Browser auto-translate rewrites the page
+      // behind React's back and crashes it ("Try again" page), so turn it off.
+      { name: "google", content: "notranslate" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#0b1f22" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "SwiftTech" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "application-name", content: "SwiftTech Tz" },
       { title: tStatic("SwiftTech Tz — Ubunifu Bila Mipaka") },
       {
         name: "description",
@@ -145,7 +164,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
-      { rel: "apple-touch-icon", href: "/favicon.png" },
+      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -177,7 +197,7 @@ const ORGANIZATION_LD = {
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="sw">
+    <html lang="sw" translate="no">
       <head>
         <HeadContent />
         <script
@@ -196,6 +216,9 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    registerServiceWorker();
+  }, []);
   // The admin panel brings its own sidebar chrome.
   const isAdmin = useRouterState({
     select: (state) => state.location.pathname.startsWith("/admin"),
@@ -214,6 +237,7 @@ function RootComponent() {
           {isAdmin ? null : <SiteFooter />}
           {isAdmin ? null : <WhatsAppFab />}
           {isAdmin ? null : <BackToTop />}
+          {isAdmin ? null : <InstallBanner />}
         </div>
         <Toaster />
       </AuthProvider>

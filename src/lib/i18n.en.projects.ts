@@ -243,4 +243,35 @@ export const dictProjects: Record<string, string> = {
   "Picha ni kubwa mno (kiwango cha juu MB 5).": "The image is too large (maximum 5 MB).",
   "Imeshindwa kusoma picha hii.": "Could not read this image.",
   "Picha hii haikubaliki.": "This image is not accepted.",
+  "Android, iPhone na kompyuta": "Android, iPhone and computer",
+  "Bonyeza kitufe cha Share (mraba wenye mshale juu) chini ya Safari.":
+    "Tap the Share button (the square with an arrow pointing up) at the bottom of Safari.",
+  "Bonyeza “Add”. Ikoni ya SwiftTech Tz itaonekana kwenye skrini yako.":
+    "Tap “Add”. The SwiftTech Tz icon will appear on your screen.",
+  "Browser hii haikuonyesha kitufe cha kusakinisha moja kwa moja. Fanya hivi:":
+    "This browser didn't offer a direct install button. Do this:",
+  "Chagua “Add to Home Screen” (Ongeza kwenye skrini ya mwanzo).": "Choose “Add to Home Screen”.",
+  "Chagua “Install app” au “Add to Home screen”.": "Choose “Install app” or “Add to Home screen”.",
+  "Fungua haraka, kama app ya kawaida": "Opens fast, like a normal app",
+  "Fungua menyu ya browser (vitone vitatu ⋮ juu kulia).":
+    "Open the browser menu (three dots ⋮ at the top right).",
+  "Ifungue moja kwa moja kutoka skrini ya simu au kompyuta yako — bure, bila Play Store.":
+    "Open it straight from your phone or computer screen — free, no Play Store needed.",
+  "Inafunguka haraka": "Opens fast",
+  "Kurasa ulizofungua hufanya kazi bila mtandao": "Pages you've opened work offline",
+  "Kwenye iPhone na iPad, tumia Safari:": "On iPhone and iPad, use Safari:",
+  "Mashirika haya yanashirikiana nasi kuwafikishia wanafunzi na wateja teknolojia, ujuzi na fursa.":
+    "These organisations work with us to bring technology, skills and opportunities to students and customers.",
+  "Pakua app ya SwiftTech Tz": "Get the SwiftTech Tz app",
+  Sakinisha: "Install",
+  "Sakinisha SwiftTech Tz": "Install SwiftTech Tz",
+  "Sakinisha app": "Install app",
+  "Sakinisha app kwenye kifaa hiki": "Install the app on this device",
+  "SwiftTech Tz imesakinishwa kama app.": "SwiftTech Tz is installed as an app.",
+  "Thibitisha. App itafunguka kama programu ya kawaida.":
+    "Confirm. The app will open like a normal program.",
+  "Tunajenga pamoja na washirika wanaoaminika.": "Building together with trusted partners.",
+  "Ungependa kushirikiana nasi?": "Would you like to partner with us?",
+  "Washirika Wetu": "Our Partners",
+  "Weka SwiftTech Tz kwenye simu": "Put SwiftTech Tz on your phone",
 };

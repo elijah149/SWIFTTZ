@@ -21,6 +21,7 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { InstallAppButton } from "@/components/site/InstallApp";
 import { SiteSearch } from "./SiteSearch";
 
 export const navItems = [
@@ -244,6 +245,14 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
+            <li className="sm:col-span-2">
+              <InstallAppButton
+                variant="secondary"
+                size="default"
+                className="w-full justify-center"
+                label={t("Sakinisha app kwenye kifaa hiki")}
+              />
+            </li>
             {!user && (
               <>
                 <li>

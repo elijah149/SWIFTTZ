@@ -3,6 +3,7 @@ import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Logo } from "./Logo";
 import { AccountSection } from "./AccountSection";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { InstallAppCard } from "@/components/site/InstallApp";
 import { useI18n } from "@/lib/i18n";
 
 type FooterLink = { to: string; label: string };
@@ -41,6 +42,9 @@ export function SiteFooter() {
   return (
     <footer className="relative overflow-hidden bg-ink text-ink-foreground">
       <div className="circuit-grid absolute inset-0 opacity-[0.07]" aria-hidden />
+      <div className="relative mx-auto max-w-7xl px-4 pt-12">
+        <InstallAppCard />
+      </div>
       <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 lg:grid-cols-[1.3fr_2fr]">
         <div>
           <Logo inverted />

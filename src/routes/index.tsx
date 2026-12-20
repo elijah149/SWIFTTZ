@@ -16,7 +16,7 @@ import { Reveal, delayStyle } from "@/components/site/Reveal";
 import { TechGlobe } from "@/components/site/TechGlobe";
 import { PhotoMarquee } from "@/components/site/PhotoMarquee";
 import { Button } from "@/components/ui/button";
-import { CategoryGrid } from "@/components/site/CategoryGrid";
+import { PartnersShowcase } from "@/components/site/PartnersShowcase";
 import { TeamsShowcase } from "@/components/site/TeamsShowcase";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { StatsBand } from "@/components/site/StatsBand";
@@ -228,17 +228,9 @@ function Index() {
             to="/sourcing"
             cta={t("Omba vifaa")}
           />
-          <div className="-mx-4 mb-10 sm:mx-0">
+          <div className="-mx-4 sm:mx-0">
             <PhotoMarquee />
           </div>
-          <CategoryGrid
-            list={categories.filter(
-              (c) =>
-                c.division !== "networking" &&
-                c.slug !== "basic-electronics" &&
-                c.slug !== "development-boards",
-            )}
-          />
         </div>
       </Reveal>
 
@@ -368,6 +360,8 @@ function Index() {
           </div>
         </div>
       </Reveal>
+
+      <PartnersShowcase />
 
       <LatestNews />
 
