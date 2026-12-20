@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Gamepad2 } from "lucide-react";
 import { photos } from "@/lib/photography";
-import { PhotoGallery } from "@/components/site/SiteImage";
-import { ComingSoon, PageHero } from "@/components/site/PageHero";
+import { PageHero } from "@/components/site/PageHero";
 import { ProjectGrid } from "@/components/site/PublishedCards";
 import { usePublishedProjects } from "@/lib/public-content";
 import { tStatic, useI18n } from "@/lib/i18n";
+import { ShowcaseCard } from "@/components/projects/ShowcaseParts";
+import { showcaseProjects } from "@/lib/showcase-projects";
 
 export const Route = createFileRoute("/projects")({
   head: () => ({
@@ -46,7 +47,26 @@ function Page() {
         )}
       </PageHero>
       <section className="mx-auto max-w-7xl space-y-10 px-4 py-14">
-        {loading ? (
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-widest text-primary">
+            {t("Miradi yetu mikuu")}
+          </p>
+          <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">
+            {t("Miradi tunayoijenga na wanafunzi.")}
+          </h2>
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {showcaseProjects.map((p) => (
+              <ShowcaseCard key={p.slug} project={p} />
+            ))}
+          </div>
+        </div>
+        {rows.length > 0 && (
+          <div>
+            <h2 className="mb-6 font-display text-2xl font-bold">{t("Miradi mingine")}</h2>
+            <ProjectGrid rows={rows} />
+          </div>
+        )}
+        {loading && (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
             {Array.from({ length: 3 }).map((_, index) => (
               <div
@@ -55,15 +75,6 @@ function Page() {
               />
             ))}
           </div>
-        ) : rows.length > 0 ? (
-          <ProjectGrid rows={rows} />
-        ) : (
-          <ComingSoon
-            title={t("Maktaba ya miradi inakuja")}
-            text={t(
-              "Miradi ya Arduino, ESP32, IoT, telecom na networking yenye michoro ya mizunguko na orodha za vipengele kwa bonyeza moja.",
-            )}
-          />
         )}
         <Link
           to="/simulations/$simId"
@@ -91,16 +102,6 @@ function Page() {
             />
           </span>
         </Link>
-        <PhotoGallery
-          items={[
-            { photo: photos.workbench, title: "Prototype ya gari la roboti" },
-            { photo: photos.esp32, title: "Prototyping ya ESP32" },
-            { photo: photos.arduino, title: "Bodi za microcontroller" },
-            { photo: photos.motors, title: "Motors za robotics", contain: true },
-            { photo: photos.breadboardCircuit, title: "Prototyping ya mzunguko", contain: true },
-            { photo: photos.lcd, title: "Maonyesho ya mradi", contain: true },
-          ]}
-        />
       </section>
     </>
   );

@@ -6,7 +6,11 @@ describe("Photography uses SwiftTech Tz's own pictures", () => {
     const all = Object.values(photos);
     expect(all.length).toBeGreaterThan(0);
     for (const photo of all) {
-      if (photo.credit === "Unsplash") {
+      if (photo.credit === "Mobitech") {
+        // A supplier's example photo: allowed only when labelled as an example.
+        expect(photo.license).toBe("Picha ya mfano");
+        expect(photo.src).toMatch(/^\/photos\//);
+      } else if (photo.credit === "Unsplash") {
         // Licensed stock photos must link to their source and the licence.
         expect(photo.source).toMatch(/^https:\/\/unsplash\.com\//);
         expect(photo.licenseUrl).toBe("https://unsplash.com/license");

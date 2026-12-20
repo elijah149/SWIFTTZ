@@ -11,6 +11,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { categoryStock, type Category, type ItemStock, type StockProduct } from "@/lib/catalog";
+import { itemPicture, type ItemPicture } from "@/lib/catalog-images";
 import { BUCKETS } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -74,10 +75,13 @@ type Filter = "all" | "in";
 export function CategoryStockSheet({
   category,
   products,
+  uploads,
   onClose,
 }: {
   category: Category | null;
   products: StockProduct[];
+  /** Admin-uploaded item pictures (itemKey → storage path). */
+  uploads: Map<string, string>;
   onClose: () => void;
 }) {
   const { t, language } = useI18n();
@@ -170,8 +174,13 @@ export function CategoryStockSheet({
                           type="button"
                           onClick={() => setOpenItem(expanded ? null : row.item)}
                           aria-expanded={expanded}
-                          className="flex w-full items-center gap-3 p-3.5 text-left"
+                          className="flex w-full items-center gap-3 p-3 text-left"
                         >
+                          <ItemThumb
+                            picture={itemPicture(category.slug, row.item, uploads)}
+                            icon={category.icon}
+                            dim={row.status === "out"}
+                          />
                           <span className="min-w-0 flex-1">
                             <span className="block font-semibold">{t(row.item)}</span>
                             <span className="block text-xs text-muted-foreground">
@@ -192,6 +201,19 @@ export function CategoryStockSheet({
 
                         {expanded && (
                           <div className="space-y-2 border-t border-border bg-secondary/30 p-3">
+                            {(() => {
+                              const picture = itemPicture(category.slug, row.item, uploads);
+                              return picture ? (
+                                <div className="overflow-hidden rounded-xl bg-white ring-1 ring-border">
+                                  <img
+                                    src={picture.src}
+                                    alt={t(row.item)}
+                                    loading="lazy"
+                                    className="mx-auto aspect-[4/3] max-h-64 w-full object-contain"
+                                  />
+                                </div>
+                              ) : null;
+                            })()}
                             {row.products.map((product) => (
                               <div
                                 key={product.id}
@@ -271,5 +293,41 @@ export function CategoryStockSheet({
         )}
       </SheetContent>
     </Sheet>
+  );
+}
+
+/** Small square picture of an item; an icon tile when no picture exists yet. */
+export function ItemThumb({
+  picture,
+  icon: Icon,
+  dim,
+  className,
+}: {
+  picture: ItemPicture;
+  icon: Category["icon"];
+  dim?: boolean;
+  className?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span
+      className={cn(
+        "relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl ring-1 ring-border",
+        picture && !failed ? "bg-white" : "bg-primary/10 text-primary",
+        className,
+      )}
+    >
+      {picture && !failed ? (
+        <img
+          src={picture.src}
+          alt=""
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className={cn("h-full w-full object-contain p-0.5", dim && "opacity-50 grayscale")}
+        />
+      ) : (
+        <Icon className="h-6 w-6" aria-hidden />
+      )}
+    </span>
   );
 }

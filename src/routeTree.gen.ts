@@ -33,6 +33,7 @@ import { Route as AcademySlugRouteImport } from './routes/academy.$slug'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCoursesRouteImport } from './routes/admin.courses'
 import { Route as AdminEnquiriesRouteImport } from './routes/admin.enquiries'
+import { Route as AdminEquipmentRouteImport } from './routes/admin.equipment'
 import { Route as AdminLibraryRouteImport } from './routes/admin.library'
 import { Route as AdminModerationRouteImport } from './routes/admin.moderation'
 import { Route as AdminNewsRouteImport } from './routes/admin.news'
@@ -46,6 +47,7 @@ import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as LearnCourseRouteImport } from './routes/learn.$course'
 import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as NewsSlugRouteImport } from './routes/news.$slug'
+import { Route as ProjectsSlugRouteImport } from './routes/projects_.$slug'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
 import { Route as SimulationsIndexRouteImport } from './routes/simulations.index'
@@ -176,6 +178,11 @@ const AdminEnquiriesRoute = AdminEnquiriesRouteImport.update({
   path: '/enquiries',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEquipmentRoute = AdminEquipmentRouteImport.update({
+  id: '/equipment',
+  path: '/equipment',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminLibraryRoute = AdminLibraryRouteImport.update({
   id: '/library',
   path: '/library',
@@ -239,6 +246,11 @@ const NewsIndexRoute = NewsIndexRouteImport.update({
 const NewsSlugRoute = NewsSlugRouteImport.update({
   id: '/news/$slug',
   path: '/news/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
+  id: '/projects_/$slug',
+  path: '/projects/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServicesIndexRoute = ServicesIndexRouteImport.update({
@@ -310,6 +322,7 @@ export interface FileRoutesByFullPath {
   '/academy/$slug': typeof AcademySlugRoute
   '/admin/courses': typeof AdminCoursesRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
+  '/admin/equipment': typeof AdminEquipmentRoute
   '/admin/library': typeof AdminLibraryRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/news': typeof AdminNewsRoute
@@ -322,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminUsersRoute
   '/learn/$course': typeof LearnCourseRoute
   '/news/$slug': typeof NewsSlugRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/simulations/$simId': typeof SimulationsSimIdRoute
   '/teach/$slug': typeof TeachSlugRoute
@@ -357,6 +371,7 @@ export interface FileRoutesByTo {
   '/academy/$slug': typeof AcademySlugRoute
   '/admin/courses': typeof AdminCoursesRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
+  '/admin/equipment': typeof AdminEquipmentRoute
   '/admin/library': typeof AdminLibraryRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/news': typeof AdminNewsRoute
@@ -369,6 +384,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersRoute
   '/learn/$course': typeof LearnCourseRoute
   '/news/$slug': typeof NewsSlugRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/simulations/$simId': typeof SimulationsSimIdRoute
   '/teach/$slug': typeof TeachSlugRoute
@@ -406,6 +422,7 @@ export interface FileRoutesById {
   '/academy/$slug': typeof AcademySlugRoute
   '/admin/courses': typeof AdminCoursesRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
+  '/admin/equipment': typeof AdminEquipmentRoute
   '/admin/library': typeof AdminLibraryRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/news': typeof AdminNewsRoute
@@ -418,6 +435,7 @@ export interface FileRoutesById {
   '/admin/users': typeof AdminUsersRoute
   '/learn/$course': typeof LearnCourseRoute
   '/news/$slug': typeof NewsSlugRoute
+  '/projects_/$slug': typeof ProjectsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/simulations/$simId': typeof SimulationsSimIdRoute
   '/teach/$slug': typeof TeachSlugRoute
@@ -456,6 +474,7 @@ export interface FileRouteTypes {
     | '/academy/$slug'
     | '/admin/courses'
     | '/admin/enquiries'
+    | '/admin/equipment'
     | '/admin/library'
     | '/admin/moderation'
     | '/admin/news'
@@ -468,6 +487,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/learn/$course'
     | '/news/$slug'
+    | '/projects/$slug'
     | '/services/$slug'
     | '/simulations/$simId'
     | '/teach/$slug'
@@ -503,6 +523,7 @@ export interface FileRouteTypes {
     | '/academy/$slug'
     | '/admin/courses'
     | '/admin/enquiries'
+    | '/admin/equipment'
     | '/admin/library'
     | '/admin/moderation'
     | '/admin/news'
@@ -515,6 +536,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/learn/$course'
     | '/news/$slug'
+    | '/projects/$slug'
     | '/services/$slug'
     | '/simulations/$simId'
     | '/teach/$slug'
@@ -551,6 +573,7 @@ export interface FileRouteTypes {
     | '/academy/$slug'
     | '/admin/courses'
     | '/admin/enquiries'
+    | '/admin/equipment'
     | '/admin/library'
     | '/admin/moderation'
     | '/admin/news'
@@ -563,6 +586,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/learn/$course'
     | '/news/$slug'
+    | '/projects_/$slug'
     | '/services/$slug'
     | '/simulations/$simId'
     | '/teach/$slug'
@@ -600,6 +624,7 @@ export interface RootRouteChildren {
   AcademySlugRoute: typeof AcademySlugRoute
   LearnCourseRoute: typeof LearnCourseRoute
   NewsSlugRoute: typeof NewsSlugRoute
+  ProjectsSlugRoute: typeof ProjectsSlugRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
   SimulationsSimIdRoute: typeof SimulationsSimIdRoute
   TeachSlugRoute: typeof TeachSlugRoute
@@ -781,6 +806,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEnquiriesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/equipment': {
+      id: '/admin/equipment'
+      path: '/equipment'
+      fullPath: '/admin/equipment'
+      preLoaderRoute: typeof AdminEquipmentRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/library': {
       id: '/admin/library'
       path: '/library'
@@ -872,6 +904,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projects_/$slug': {
+      id: '/projects_/$slug'
+      path: '/projects/$slug'
+      fullPath: '/projects/$slug'
+      preLoaderRoute: typeof ProjectsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services/': {
       id: '/services/'
       path: '/services'
@@ -941,6 +980,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminCoursesRoute: typeof AdminCoursesRoute
   AdminEnquiriesRoute: typeof AdminEnquiriesRoute
+  AdminEquipmentRoute: typeof AdminEquipmentRoute
   AdminLibraryRoute: typeof AdminLibraryRoute
   AdminModerationRoute: typeof AdminModerationRoute
   AdminNewsRoute: typeof AdminNewsRoute
@@ -959,6 +999,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminCoursesRoute: AdminCoursesRoute,
   AdminEnquiriesRoute: AdminEnquiriesRoute,
+  AdminEquipmentRoute: AdminEquipmentRoute,
   AdminLibraryRoute: AdminLibraryRoute,
   AdminModerationRoute: AdminModerationRoute,
   AdminNewsRoute: AdminNewsRoute,
@@ -999,6 +1040,7 @@ const rootRouteChildren: RootRouteChildren = {
   AcademySlugRoute: AcademySlugRoute,
   LearnCourseRoute: LearnCourseRoute,
   NewsSlugRoute: NewsSlugRoute,
+  ProjectsSlugRoute: ProjectsSlugRoute,
   ServicesSlugRoute: ServicesSlugRoute,
   SimulationsSimIdRoute: SimulationsSimIdRoute,
   TeachSlugRoute: TeachSlugRoute,

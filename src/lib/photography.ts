@@ -330,6 +330,15 @@ export const photos = {
     723,
     true,
   ),
+  smartIrrigation: {
+    src: "/photos/smart-irrigation-field.jpg",
+    alt: "Mfumo wa umwagiliaji janja shambani: paneli ya jua juu ya nguzo, kidhibiti kisichotumia waya na valvu ya maji kwenye bomba",
+    width: 686,
+    height: 772,
+    credit: "Mobitech",
+    license: "Picha ya mfano",
+    focus: "center 40%",
+  } as SitePhoto,
   workshopTeam: local(
     "workshop-team.jpg",
     "Timu ya wanafunzi wakijenga gari-roboti pamoja kwenye karakana",

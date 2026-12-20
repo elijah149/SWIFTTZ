@@ -638,7 +638,16 @@ export type NewsRow = {
   published_at: string | null;
 };
 
+export type CatalogItemImageRow = {
+  category: string;
+  item: string;
+  image_path: string;
+  updated_by: string | null;
+  updated_at: string;
+};
+
 type AdminTables = {
+  catalog_item_images: TableDef<CatalogItemImageRow>;
   news_posts: TableDef<NewsRow>;
   simulations: TableDef<SimulationRow>;
   team_updates: TableDef<TeamUpdateRow>;

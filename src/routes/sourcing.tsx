@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { useMemo, useState } from "react";
 import { categories, type Category } from "@/lib/catalog";
 import { CategoryStockSheet, stockSummary } from "@/components/site/CategoryStock";
+import { useCatalogItemImages } from "@/lib/catalog-images";
 import { usePublishedContent } from "@/lib/public-content";
 import { tStatic, useI18n } from "@/lib/i18n";
 
@@ -44,6 +45,7 @@ function Page() {
   const { t } = useI18n();
   const { rows } = usePublishedContent("products");
   const [openCategory, setOpenCategory] = useState<Category | null>(null);
+  const { uploads } = useCatalogItemImages();
   const summary = useMemo(
     () => Object.fromEntries(categories.map((c) => [c.slug, stockSummary(c, rows)])),
     [rows],
@@ -140,6 +142,7 @@ function Page() {
           <CategoryStockSheet
             category={openCategory}
             products={rows}
+            uploads={uploads}
             onClose={() => setOpenCategory(null)}
           />
           {rows.length > 0 && (
