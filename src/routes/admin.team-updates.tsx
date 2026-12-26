@@ -9,11 +9,13 @@ import {
   Pencil,
   Pin,
   Plus,
+  Power,
   RefreshCw,
   Trash2,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { CourseTeachersDialog } from "@/components/admin/CourseTeachersDialog";
 import { raw } from "@/lib/classroom";
@@ -22,6 +24,7 @@ import { StatCard, adminInput, adminTextarea } from "@/components/admin/CatalogK
 import {
   db,
   dbErrorMessage,
+  isTeamActive,
   type HubInterestRow,
   type TeamUpdateKind,
   type TeamUpdateRow,
@@ -111,6 +114,28 @@ function TeamUpdatesPage() {
   }, [load]);
 
   const [teacherFor, setTeacherFor] = useState<HubInterestRow | null>(null);
+  const [savingTeam, setSavingTeam] = useState<string | null>(null);
+
+  const setTeamActive = async (team: HubInterestRow, active: boolean) => {
+    setSavingTeam(team.id);
+    // Optimistic: flip now, undo if the save fails.
+    setTeams((list) => list.map((x) => (x.id === team.id ? { ...x, is_active: active } : x)));
+    const { error } = await db
+      .from("hub_interests")
+      .update({ is_active: active })
+      .eq("id", team.id);
+    setSavingTeam(null);
+    if (error) {
+      setTeams((list) => list.map((x) => (x.id === team.id ? { ...x, is_active: !active } : x)));
+      toast.error(
+        /is_active|column/i.test(error.message)
+          ? t("Endesha migration mpya kwanza: npx supabase db push --remote")
+          : dbErrorMessage(error, t("Imeshindwa kubadilisha hali.")),
+      );
+      return;
+    }
+    toast.success(`${t(team.name)}: ${active ? "Active" : "Inactive"}`);
+  };
   const [teacherCounts, setTeacherCounts] = useState<Record<string, number>>({});
   const loadTeacherCounts = useCallback(async () => {
     const { data } = await raw.from("team_teachers").select("interest_id").limit(5000);
@@ -232,6 +257,64 @@ function TeamUpdatesPage() {
           </>
         }
       />
+
+      <section className="rounded-2xl border border-border bg-card p-5 shadow-card">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 font-display font-semibold">
+              <Power className="h-5 w-5 text-primary" aria-hidden /> {t("Hali ya timu")}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t(
+                "Timu iliyo Active inapokea wanachama wapya. Ukiiweka Inactive, inaonekana kama imefungwa: wanachama waliopo wanabaki, lakini hakuna mpya anayeweza kujiunga.",
+              )}
+            </p>
+          </div>
+          <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+            {teams.filter(isTeamActive).length}/{teams.length} Active
+          </span>
+        </div>
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {teams.map((x) => {
+            const open = isTeamActive(x);
+            return (
+              <li
+                key={x.id}
+                className={cn(
+                  "flex items-center justify-between gap-3 rounded-xl border p-3 transition-colors",
+                  open
+                    ? "border-emerald-500/40 bg-emerald-500/5"
+                    : "border-dashed border-border bg-muted/40",
+                )}
+              >
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{t(x.name)}</span>
+                  <span
+                    className={cn(
+                      "mt-0.5 inline-flex items-center gap-1 text-xs font-semibold",
+                      open ? "text-emerald-700 dark:text-emerald-300" : "text-muted-foreground",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full",
+                        open ? "bg-emerald-500" : "bg-muted-foreground",
+                      )}
+                    />
+                    {open ? "Active" : "Inactive"}
+                  </span>
+                </span>
+                <Switch
+                  checked={open}
+                  disabled={savingTeam === x.id}
+                  onCheckedChange={(checked) => void setTeamActive(x, checked)}
+                  aria-label={`${t(x.name)}: ${open ? "Active" : "Inactive"}`}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       <section className="rounded-2xl border border-border bg-card p-5 shadow-card">
         <h2 className="flex items-center gap-2 font-display font-semibold">

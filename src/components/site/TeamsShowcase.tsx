@@ -10,9 +10,10 @@ import {
   Users,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { db, type HubInterestRow } from "@/lib/db";
+import { db, isTeamActive, type HubInterestRow } from "@/lib/db";
 import { interestIcon } from "@/lib/hub";
 import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import { Reveal } from "./Reveal";
 
 const BENEFITS = [
@@ -58,6 +59,7 @@ export function TeamsShowcase() {
     };
   }, []);
 
+  const openCount = teams.filter(isTeamActive).length;
   const half = Math.ceil(teams.length / 2);
   const rows = [teams.slice(0, half), teams.slice(half)].filter((r) => r.length > 0);
 
@@ -81,7 +83,11 @@ export function TeamsShowcase() {
           <div className="flex flex-wrap items-center gap-3">
             {teams.length > 0 && (
               <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-semibold">
-                <Users className="h-4 w-4 text-primary" aria-hidden /> {teams.length} {t("timu")}
+                <span className="relative flex h-2.5 w-2.5" aria-hidden>
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                </span>
+                {openCount}/{teams.length} {t("timu zinapokea wanachama")}
               </span>
             )}
             <Link
@@ -112,16 +118,49 @@ export function TeamsShowcase() {
                 >
                   {loop.map((team, i) => {
                     const Icon = interestIcon(team.slug);
+                    const open = isTeamActive(team);
                     return (
                       <li
                         key={`${team.id}-${i}`}
                         aria-hidden={i >= row.length}
-                        className="glow-frame flex shrink-0 items-center gap-3 rounded-2xl border border-border bg-card py-2.5 pl-2.5 pr-5 shadow-sm"
+                        className={cn(
+                          "flex shrink-0 items-center gap-3 rounded-2xl border bg-card py-2.5 pl-2.5 pr-4 shadow-sm",
+                          open
+                            ? "glow-frame border-border"
+                            : "border-dashed border-border opacity-75",
+                        )}
                       >
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-primary to-[#0f5b4a] text-primary-foreground">
+                        <span
+                          className={cn(
+                            "flex h-10 w-10 items-center justify-center rounded-xl text-primary-foreground",
+                            open
+                              ? "bg-linear-to-br from-primary to-[#0f5b4a]"
+                              : "bg-muted-foreground/40 grayscale",
+                          )}
+                        >
                           <Icon className="h-5 w-5" aria-hidden />
                         </span>
-                        <span className="whitespace-nowrap font-semibold">{t(team.name)}</span>
+                        <span className="flex flex-col">
+                          <span className="whitespace-nowrap font-semibold leading-tight">
+                            {t(team.name)}
+                          </span>
+                          <span
+                            className={cn(
+                              "mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide",
+                              open
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : "text-muted-foreground",
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "h-1.5 w-1.5 rounded-full",
+                                open ? "bg-emerald-500" : "bg-muted-foreground",
+                              )}
+                            />
+                            {open ? t("Active") : t("Inactive")}
+                          </span>
+                        </span>
                       </li>
                     );
                   })}

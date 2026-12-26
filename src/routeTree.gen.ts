@@ -44,6 +44,8 @@ import { Route as AdminSimulationsRouteImport } from './routes/admin.simulations
 import { Route as AdminSubscribersRouteImport } from './routes/admin.subscribers'
 import { Route as AdminTeamUpdatesRouteImport } from './routes/admin.team-updates'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as CircuitLabIndexRouteImport } from './routes/circuit-lab.index'
+import { Route as CircuitLabStudioRouteImport } from './routes/circuit-lab.studio'
 import { Route as LearnCourseRouteImport } from './routes/learn.$course'
 import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as NewsSlugRouteImport } from './routes/news.$slug'
@@ -233,6 +235,16 @@ const AdminUsersRoute = AdminUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AdminRoute,
 } as any)
+const CircuitLabIndexRoute = CircuitLabIndexRouteImport.update({
+  id: '/circuit-lab/',
+  path: '/circuit-lab/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CircuitLabStudioRoute = CircuitLabStudioRouteImport.update({
+  id: '/circuit-lab/studio',
+  path: '/circuit-lab/studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LearnCourseRoute = LearnCourseRouteImport.update({
   id: '/learn/$course',
   path: '/learn/$course',
@@ -333,6 +345,7 @@ export interface FileRoutesByFullPath {
   '/admin/subscribers': typeof AdminSubscribersRoute
   '/admin/team-updates': typeof AdminTeamUpdatesRoute
   '/admin/users': typeof AdminUsersRoute
+  '/circuit-lab/studio': typeof CircuitLabStudioRoute
   '/learn/$course': typeof LearnCourseRoute
   '/news/$slug': typeof NewsSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
@@ -342,6 +355,7 @@ export interface FileRoutesByFullPath {
   '/team/$slug': typeof TeamSlugRoute
   '/academy/': typeof AcademyIndexRoute
   '/admin/': typeof AdminIndexRoute
+  '/circuit-lab/': typeof CircuitLabIndexRoute
   '/news/': typeof NewsIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/simulations/': typeof SimulationsIndexRoute
@@ -382,6 +396,7 @@ export interface FileRoutesByTo {
   '/admin/subscribers': typeof AdminSubscribersRoute
   '/admin/team-updates': typeof AdminTeamUpdatesRoute
   '/admin/users': typeof AdminUsersRoute
+  '/circuit-lab/studio': typeof CircuitLabStudioRoute
   '/learn/$course': typeof LearnCourseRoute
   '/news/$slug': typeof NewsSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
@@ -391,6 +406,7 @@ export interface FileRoutesByTo {
   '/team/$slug': typeof TeamSlugRoute
   '/academy': typeof AcademyIndexRoute
   '/admin': typeof AdminIndexRoute
+  '/circuit-lab': typeof CircuitLabIndexRoute
   '/news': typeof NewsIndexRoute
   '/services': typeof ServicesIndexRoute
   '/simulations': typeof SimulationsIndexRoute
@@ -433,6 +449,7 @@ export interface FileRoutesById {
   '/admin/subscribers': typeof AdminSubscribersRoute
   '/admin/team-updates': typeof AdminTeamUpdatesRoute
   '/admin/users': typeof AdminUsersRoute
+  '/circuit-lab/studio': typeof CircuitLabStudioRoute
   '/learn/$course': typeof LearnCourseRoute
   '/news/$slug': typeof NewsSlugRoute
   '/projects_/$slug': typeof ProjectsSlugRoute
@@ -442,6 +459,7 @@ export interface FileRoutesById {
   '/team/$slug': typeof TeamSlugRoute
   '/academy/': typeof AcademyIndexRoute
   '/admin/': typeof AdminIndexRoute
+  '/circuit-lab/': typeof CircuitLabIndexRoute
   '/news/': typeof NewsIndexRoute
   '/services/': typeof ServicesIndexRoute
   '/simulations/': typeof SimulationsIndexRoute
@@ -485,6 +503,7 @@ export interface FileRouteTypes {
     | '/admin/subscribers'
     | '/admin/team-updates'
     | '/admin/users'
+    | '/circuit-lab/studio'
     | '/learn/$course'
     | '/news/$slug'
     | '/projects/$slug'
@@ -494,6 +513,7 @@ export interface FileRouteTypes {
     | '/team/$slug'
     | '/academy/'
     | '/admin/'
+    | '/circuit-lab/'
     | '/news/'
     | '/services/'
     | '/simulations/'
@@ -534,6 +554,7 @@ export interface FileRouteTypes {
     | '/admin/subscribers'
     | '/admin/team-updates'
     | '/admin/users'
+    | '/circuit-lab/studio'
     | '/learn/$course'
     | '/news/$slug'
     | '/projects/$slug'
@@ -543,6 +564,7 @@ export interface FileRouteTypes {
     | '/team/$slug'
     | '/academy'
     | '/admin'
+    | '/circuit-lab'
     | '/news'
     | '/services'
     | '/simulations'
@@ -584,6 +606,7 @@ export interface FileRouteTypes {
     | '/admin/subscribers'
     | '/admin/team-updates'
     | '/admin/users'
+    | '/circuit-lab/studio'
     | '/learn/$course'
     | '/news/$slug'
     | '/projects_/$slug'
@@ -593,6 +616,7 @@ export interface FileRouteTypes {
     | '/team/$slug'
     | '/academy/'
     | '/admin/'
+    | '/circuit-lab/'
     | '/news/'
     | '/services/'
     | '/simulations/'
@@ -622,6 +646,7 @@ export interface RootRouteChildren {
   StudentHubRoute: typeof StudentHubRoute
   TermsRoute: typeof TermsRoute
   AcademySlugRoute: typeof AcademySlugRoute
+  CircuitLabStudioRoute: typeof CircuitLabStudioRoute
   LearnCourseRoute: typeof LearnCourseRoute
   NewsSlugRoute: typeof NewsSlugRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
@@ -630,6 +655,7 @@ export interface RootRouteChildren {
   TeachSlugRoute: typeof TeachSlugRoute
   TeamSlugRoute: typeof TeamSlugRoute
   AcademyIndexRoute: typeof AcademyIndexRoute
+  CircuitLabIndexRoute: typeof CircuitLabIndexRoute
   NewsIndexRoute: typeof NewsIndexRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
   SimulationsIndexRoute: typeof SimulationsIndexRoute
@@ -883,6 +909,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/circuit-lab/': {
+      id: '/circuit-lab/'
+      path: '/circuit-lab'
+      fullPath: '/circuit-lab/'
+      preLoaderRoute: typeof CircuitLabIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/circuit-lab/studio': {
+      id: '/circuit-lab/studio'
+      path: '/circuit-lab/studio'
+      fullPath: '/circuit-lab/studio'
+      preLoaderRoute: typeof CircuitLabStudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/learn/$course': {
       id: '/learn/$course'
       path: '/learn/$course'
@@ -1038,6 +1078,7 @@ const rootRouteChildren: RootRouteChildren = {
   StudentHubRoute: StudentHubRoute,
   TermsRoute: TermsRoute,
   AcademySlugRoute: AcademySlugRoute,
+  CircuitLabStudioRoute: CircuitLabStudioRoute,
   LearnCourseRoute: LearnCourseRoute,
   NewsSlugRoute: NewsSlugRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
@@ -1046,6 +1087,7 @@ const rootRouteChildren: RootRouteChildren = {
   TeachSlugRoute: TeachSlugRoute,
   TeamSlugRoute: TeamSlugRoute,
   AcademyIndexRoute: AcademyIndexRoute,
+  CircuitLabIndexRoute: CircuitLabIndexRoute,
   NewsIndexRoute: NewsIndexRoute,
   ServicesIndexRoute: ServicesIndexRoute,
   SimulationsIndexRoute: SimulationsIndexRoute,

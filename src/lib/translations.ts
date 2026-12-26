@@ -10,6 +10,7 @@ import { dictLearn } from "./i18n.en.learn";
 import { dictSim } from "./i18n.en.sim";
 import { dictClass } from "./i18n.en.class";
 import { dictProjects } from "./i18n.en.projects";
+import { dictCircuit } from "./i18n.en.circuit";
 
 /**
  * Kamusi kuu ya English. Swahili ndio chanzo (key); English ndio tafsiri.
@@ -73,4 +74,5 @@ export const english: Record<string, string> = {
   ...dictSim,
   ...dictClass,
   ...dictProjects,
+  ...dictCircuit,
 };

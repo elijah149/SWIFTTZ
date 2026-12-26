@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Check, Search } from "lucide-react";
-import type { HubInterestRow } from "@/lib/db";
+import { isTeamActive, type HubInterestRow } from "@/lib/db";
 import { interestIcon } from "@/lib/hub";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -66,6 +66,9 @@ export function TeamPicker({
         {visible.map((team) => {
           const Icon = interestIcon(team.slug);
           const active = selected.includes(team.slug);
+          const closed = !isTeamActive(team);
+          // A closed team can still be left by its members, but not joined.
+          const locked = closed && !active;
           const count = memberCounts?.[team.slug];
           return (
             <button
@@ -73,12 +76,17 @@ export function TeamPicker({
               type="button"
               role="option"
               aria-selected={active}
+              aria-disabled={locked}
+              disabled={locked}
+              title={locked ? t("Timu hii haipokei wanachama wapya kwa sasa.") : undefined}
               onClick={() => onToggle(team.slug)}
               className={cn(
                 "group relative flex items-start gap-3 rounded-xl border p-3 text-left transition-all",
-                active
-                  ? "border-primary bg-primary/8 ring-1 ring-primary"
-                  : "border-border bg-card hover:border-primary/50 hover:bg-secondary/60",
+                locked
+                  ? "cursor-not-allowed border-dashed border-border bg-muted/40 opacity-70"
+                  : active
+                    ? "border-primary bg-primary/8 ring-1 ring-primary"
+                    : "border-border bg-card hover:border-primary/50 hover:bg-secondary/60",
               )}
             >
               <span
@@ -92,8 +100,13 @@ export function TeamPicker({
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-display text-sm font-semibold leading-tight">
+                <span className="flex flex-wrap items-center gap-1.5 font-display text-sm font-semibold leading-tight">
                   {t(team.name)}
+                  {closed && (
+                    <span className="rounded-full bg-muted px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wide text-muted-foreground ring-1 ring-border">
+                      {t("Imefungwa")}
+                    </span>
+                  )}
                 </span>
                 {!dense && team.description && (
                   <span className="mt-1 line-clamp-2 block text-xs leading-snug text-muted-foreground">

@@ -221,7 +221,10 @@ function RootComponent() {
   }, []);
   // The admin panel brings its own sidebar chrome.
   const isAdmin = useRouterState({
-    select: (state) => state.location.pathname.startsWith("/admin"),
+    // The Circuit Lab studio is a full-screen tool, so it hides the site chrome too.
+    select: (state) =>
+      state.location.pathname.startsWith("/admin") ||
+      state.location.pathname.startsWith("/circuit-lab/studio"),
   });
 
   return (

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase as generatedClient } from "@/integrations/supabase/client";
+import { tStatic } from "@/lib/i18n";
 import type { Database as GeneratedDatabase } from "@/integrations/supabase/types";
 
 /**
@@ -139,7 +140,12 @@ export type HubInterestRow = {
   icon: string | null;
   sort_order: number;
   created_at: string;
+  /** Accepts new members. Missing (before the migration) means active. */
+  is_active?: boolean;
 };
+
+/** A team is open unless an admin has switched it off. */
+export const isTeamActive = (team: { is_active?: boolean | null }) => team.is_active !== false;
 
 export type CommunityRow = {
   id: string;
@@ -835,6 +841,9 @@ export function slugify(value: string): string {
 export function dbErrorMessage(error: unknown, fallback: string): string {
   if (error && typeof error === "object" && "message" in error) {
     const message = (error as { message?: unknown }).message;
+    if (typeof message === "string" && message.includes("TEAM_INACTIVE")) {
+      return tStatic("Timu hii haipokei wanachama wapya kwa sasa.");
+    }
     if (typeof message === "string" && message.trim()) return message;
   }
   return fallback;

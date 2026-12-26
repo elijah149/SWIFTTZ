@@ -31,6 +31,7 @@ export const navItems = [
   { to: "/academy", label: "Academy" },
   { to: "/library", label: "Maktaba" },
   { to: "/simulations", label: "Simulation" },
+  { to: "/circuit-lab", label: "Circuit Lab" },
   { to: "/student-hub", label: "Kituo cha Mwanafunzi" },
   { to: "/services", label: "Huduma Zetu" },
   { to: "/news", label: "Habari" },
