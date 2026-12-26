@@ -14,9 +14,9 @@ import {
   Waves,
   Zap,
 } from "lucide-react";
-import { CATEGORIES, PARTS, getPart, isSimulated, type CategoryId } from "@/lib/circuit/parts";
+import { PARTS, getPart, isSimulated } from "@/lib/circuit/parts";
 import { EXAMPLES } from "@/lib/circuit/examples";
-import { PartSymbol, PartThumb, SymbolDefs } from "@/components/circuit/Symbol";
+import { PartSymbol, SymbolDefs } from "@/components/circuit/Symbol";
 import { CircuitPreview } from "@/components/circuit/CircuitPreview";
 import { Reveal } from "@/components/site/Reveal";
 import { tStatic, useI18n } from "@/lib/i18n";
@@ -171,33 +171,14 @@ function ScopeMock() {
   );
 }
 
-const FEATURED_PARTS = [
-  "battery-9v",
-  "resistor",
-  "led-red",
-  "bc547",
-  "lm358",
-  "7805",
-  "gate-and",
-  "arduino-uno",
-];
-
 function CircuitLabPage() {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const [showAll, setShowAll] = useState(false);
   const [level, setLevel] = useState<"all" | "Mwanzo" | "Kati">("all");
   const simulatedCount = useMemo(() => PARTS.filter(isSimulated).length, []);
   const examples = useMemo(() => EXAMPLES.map((ex) => ({ ex, circuit: ex.build() })), []);
   const filtered = examples.filter(({ ex }) => level === "all" || ex.level === level);
   const visible = showAll ? filtered : filtered.slice(0, 6);
-  const counts = useMemo(() => {
-    const m = new Map<CategoryId, number>();
-    for (const p of PARTS) m.set(p.category, (m.get(p.category) ?? 0) + 1);
-    return m;
-  }, []);
-  const featured = FEATURED_PARTS.map((id) => getPart(id)).filter((p): p is NonNullable<typeof p> =>
-    Boolean(p),
-  );
 
   const steps = [
     {
@@ -509,57 +490,6 @@ function CircuitLabPage() {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* parts teaser */}
-      <section className="container mx-auto px-4 py-16 md:py-20">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:items-center">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-primary">
-              {t("Maktaba ya vifaa")}
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              {PARTS.length} {t("vifaa tayari ndani ya Studio")}
-            </h2>
-            <p className="mt-3 text-muted-foreground">
-              {t(
-                "Kutoka resistor na LED hadi Arduino, ESP32, sensors na motor drivers — kila kimoja na alama yake ya kitaalamu.",
-              )}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              {CATEGORIES.slice(0, 10).map((c) => (
-                <span
-                  key={c.id}
-                  className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground"
-                >
-                  {language === "en" ? c.en : c.name} · {counts.get(c.id) ?? 0}
-                </span>
-              ))}
-              <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                +{CATEGORIES.length - 10} {t("makundi zaidi")}
-              </span>
-            </div>
-            <Link
-              to="/circuit-lab/studio"
-              search={{}}
-              className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-            >
-              {t("Fungua maktaba kwenye Studio")} <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {featured.map((p, i) => (
-              <Reveal key={p.id} delay={i * 50}>
-                <div className="group rounded-2xl border border-border bg-card p-3 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[var(--shadow-card)]">
-                  <div className="flex h-24 items-center justify-center rounded-xl bg-[#071a20] text-slate-100">
-                    <PartThumb def={p} size={72} />
-                  </div>
-                  <p className="mt-2 truncate text-center text-sm font-semibold">{t(p.name)}</p>
-                </div>
-              </Reveal>
-            ))}
           </div>
         </div>
       </section>
