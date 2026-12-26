@@ -586,4 +586,43 @@ export const dictCircuit: Record<string, string> = {
   "Rail ya 5V (VCC)": "5V rail (VCC)",
   "Rail ya 3.3V (VCC)": "3.3V rail (VCC)",
   "Rail ya 12V (VCC)": "12V rail (VCC)",
+  "Anza bure sasa": "Start free now",
+  "Bofya kifaa kwenye maktaba, kisha bofya ubaoni. Kwenye simu kinawekwa katikati.":
+    "Click a part in the library, then click on the board. On a phone it is placed in the middle.",
+  "Bofya pini ya kifaa kimoja kisha pini ya kingine. Usisahau Ground.":
+    "Click a pin on one part, then a pin on another. Don't forget Ground.",
+  "Bonyeza Endesha": "Press Run",
+  "Bonyeza Endesha: LED zinawaka, current inatembea na vipimo vinaonekana.":
+    "Press Run: LEDs light up, current flows and the readings appear.",
+  "Bure kabisa": "Completely free",
+  "Chagua kifaa kwenye maktaba kisha bofya ubaoni kukiweka — au anza na jaribio la mfano.":
+    "Pick a part from the library, then click on the board to place it — or start with a guided experiment.",
+  "Endesha mfano huu": "Run this example",
+  "Fungua jaribio la mfano": "Open an example",
+  "Fungua maktaba": "Open library",
+  "Fungua maktaba kwenye Studio": "Open the library in the Studio",
+  Gharama: "Cost",
+  "Hakuna kusakinisha": "Nothing to install",
+  "Hatua tatu tu za kuwasha saketi yako ya kwanza:":
+    "Just three steps to power up your first circuit:",
+  "Inakuja: ngspice kamili, code halisi ya Arduino na madarasa ya walimu.":
+    "Coming soon: full ngspice, real Arduino code and teacher classrooms.",
+  "Iwashe papo hapo.": "Power it up instantly.",
+  "Jenga saketi.": "Build a circuit.",
+  "Karibu SWIFT CIRCUIT LAB": "Welcome to SWIFT CIRCUIT LAB",
+  "Karibu Studio": "Welcome to the Studio",
+  "Kutoka resistor na LED hadi Arduino, ESP32, sensors na motor drivers — kila kimoja na alama yake ya kitaalamu.":
+    "From resistors and LEDs to Arduino, ESP32, sensors and motor drivers — each with its own professional symbol.",
+  Nimeelewa: "Got it",
+  "Ona LED zikiwaka, current ikitembea na vipimo. Bofya swichi kuzibadilisha.":
+    "Watch LEDs light, current flow and the readings. Click switches to toggle them.",
+  "Onyesha machache": "Show fewer",
+  "Rahisi kama 1, 2, 3": "As easy as 1, 2, 3",
+  "Simu na kompyuta": "Phone and computer",
+  "Ubao uko tayari": "Your board is ready",
+  "Unganisha nyaya": "Connect the wires",
+  "Vinavyotumika sana": "Most used",
+  "Weka vifaa": "Place parts",
+  "makundi zaidi": "more categories",
+  "vifaa tayari ndani ya Studio": "parts ready inside the Studio",
 };

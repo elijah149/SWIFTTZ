@@ -3,27 +3,21 @@ import { useMemo, useState } from "react";
 import {
   ArrowRight,
   Boxes,
-  CircuitBoard,
-  Cpu,
+  CheckCircle2,
   Download,
   FlaskConical,
-  Gauge,
   GraduationCap,
-  Layers,
-  Lightbulb,
-  ListChecks,
   Play,
   Rocket,
-  Search,
   ShieldCheck,
-  ShoppingCart,
+  Spline,
   Waves,
   Zap,
 } from "lucide-react";
-import { CATEGORIES, PARTS, isSimulated, searchParts, type CategoryId } from "@/lib/circuit/parts";
+import { CATEGORIES, PARTS, getPart, isSimulated, type CategoryId } from "@/lib/circuit/parts";
 import { EXAMPLES } from "@/lib/circuit/examples";
 import { PartSymbol, PartThumb, SymbolDefs } from "@/components/circuit/Symbol";
-import { getPart } from "@/lib/circuit/parts";
+import { CircuitPreview } from "@/components/circuit/CircuitPreview";
 import { Reveal } from "@/components/site/Reveal";
 import { tStatic, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -46,6 +40,7 @@ export const Route = createFileRoute("/circuit-lab/")({
 });
 
 /* A small live-looking schematic for the hero (LED + resistor + battery with moving current). */
+
 function HeroSchematic() {
   const bt = getPart("battery-9v")!;
   const r = getPart("resistor")!;
@@ -129,37 +124,100 @@ function HeroSchematic() {
   );
 }
 
+/* A small oscilloscope drawing for the "inside the studio" showcase. */
+function ScopeMock() {
+  const ac: string[] = [];
+  const dc: string[] = [];
+  for (let i = 0; i <= 200; i++) {
+    const x = 20 + i * 2.3;
+    const s = Math.sin((i / 200) * Math.PI * 6);
+    ac.push(`${x.toFixed(1)},${(70 - s * 42).toFixed(1)}`);
+    // full-wave rectified and smoothed by the capacitor
+    const r = Math.abs(s);
+    const v = Math.max(r, 0.9 - ((i % 33.3) / 33.3) * 0.06);
+    dc.push(`${x.toFixed(1)},${(70 - v * 42).toFixed(1)}`);
+  }
+  return (
+    <svg
+      viewBox="0 0 500 140"
+      className="h-full w-full"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <rect width="500" height="140" fill="#04141a" />
+      {Array.from({ length: 11 }, (_, i) => (
+        <line
+          key={`v${i}`}
+          x1={20 + i * 46}
+          y1={10}
+          x2={20 + i * 46}
+          y2={130}
+          stroke="rgba(74,222,128,0.12)"
+        />
+      ))}
+      {Array.from({ length: 7 }, (_, i) => (
+        <line
+          key={`h${i}`}
+          x1={20}
+          y1={10 + i * 20}
+          x2={480}
+          y2={10 + i * 20}
+          stroke="rgba(74,222,128,0.12)"
+        />
+      ))}
+      <polyline points={ac.join(" ")} fill="none" stroke="#22d3ee" strokeWidth={2} opacity={0.85} />
+      <polyline points={dc.join(" ")} fill="none" stroke="#facc15" strokeWidth={2.4} />
+    </svg>
+  );
+}
+
+const FEATURED_PARTS = [
+  "battery-9v",
+  "resistor",
+  "led-red",
+  "bc547",
+  "lm358",
+  "7805",
+  "gate-and",
+  "arduino-uno",
+];
+
 function CircuitLabPage() {
   const { t, language } = useI18n();
-  const [q, setQ] = useState("");
-  const [cat, setCat] = useState<CategoryId | "all">("all");
-  const [limit, setLimit] = useState(48);
+  const [showAll, setShowAll] = useState(false);
+  const [level, setLevel] = useState<"all" | "Mwanzo" | "Kati">("all");
   const simulatedCount = useMemo(() => PARTS.filter(isSimulated).length, []);
-  const list = useMemo(() => {
-    const found = searchParts(q);
-    return cat === "all" ? found : found.filter((p) => p.category === cat);
-  }, [q, cat]);
+  const examples = useMemo(() => EXAMPLES.map((ex) => ({ ex, circuit: ex.build() })), []);
+  const filtered = examples.filter(({ ex }) => level === "all" || ex.level === level);
+  const visible = showAll ? filtered : filtered.slice(0, 6);
   const counts = useMemo(() => {
     const m = new Map<CategoryId, number>();
     for (const p of PARTS) m.set(p.category, (m.get(p.category) ?? 0) + 1);
     return m;
   }, []);
+  const featured = FEATURED_PARTS.map((id) => getPart(id)).filter((p): p is NonNullable<typeof p> =>
+    Boolean(p),
+  );
 
-  const stats = [
-    { n: `${PARTS.length}`, l: t("Vifaa kwenye maktaba") },
-    { n: `${simulatedCount}`, l: t("Vinasimuliwa kwa hesabu halisi") },
-    { n: `${CATEGORIES.length}`, l: t("Makundi ya vifaa") },
-    { n: `${EXAMPLES.length}`, l: t("Majaribio ya mfano") },
+  const steps = [
+    {
+      icon: Boxes,
+      title: t("Chagua vifaa"),
+      body: t("Tafuta kwenye maktaba au buruta kifaa kwenye ubao."),
+    },
+    {
+      icon: Spline,
+      title: t("Unganisha"),
+      body: t("Bofya pini moja kisha nyingine — waya unajichora kwa pembe za mraba."),
+    },
+    {
+      icon: Play,
+      title: t("Endesha"),
+      body: t("Bonyeza Endesha: LED zinawaka, current inatembea na vipimo vinaonekana."),
+    },
   ];
 
-  const features = [
-    {
-      icon: CircuitBoard,
-      title: t("Mhariri wa schematic"),
-      body: t(
-        "Buruta vifaa, chora nyaya kwa pembe za mraba, zungusha, nakili, rudisha (undo) na kukuza — kwenye kompyuta na simu.",
-      ),
-    },
+  const studioFeatures = [
     {
       icon: Zap,
       title: t("Simulation ya kweli"),
@@ -172,13 +230,6 @@ function CircuitLabPage() {
       title: t("Oscilloscope na transient"),
       body: t(
         "Ona kuchaji kwa capacitor, rectifier na AC, filters na Arduino ikiwasha LED — kwa waveform na mchezo wa muda.",
-      ),
-    },
-    {
-      icon: Gauge,
-      title: t("Vipimo moja kwa moja"),
-      body: t(
-        "Voltmeter, ammeter, voltage za kila node na mtiririko wa current unaotembea kwenye nyaya.",
       ),
     },
     {
@@ -197,52 +248,21 @@ function CircuitLabPage() {
     },
   ];
 
-  const roadmap = [
-    {
-      phase: t("Sasa (MVP)"),
-      done: true,
-      items: [
-        t("Mhariri wa schematic na vifaa 200+"),
-        t("Simulation ya DC na transient"),
-        t("Oscilloscope, vipimo na mtiririko wa current"),
-        t("Majaribio 12 ya mfano"),
-        t("SPICE netlist, BOM na kuhamisha faili"),
-      ],
-    },
-    {
-      phase: t("Inayofuata"),
-      done: false,
-      items: [
-        t("ngspice (WebAssembly) kwa usahihi wa SPICE kamili"),
-        t("Kuendesha code halisi ya Arduino (AVR8js)"),
-        t("Kuhifadhi miradi kwenye akaunti na kushirikiana"),
-      ],
-    },
-    {
-      phase: t("Baadaye"),
-      done: false,
-      items: [
-        t("Madarasa: mwalimu anatoa jaribio na kusahihisha"),
-        t("Breadboard view na PCB"),
-        t("Kuagiza vifaa vya BOM moja kwa moja kutoka SwiftTech"),
-      ],
-    },
-  ];
-
   return (
     <div className="bg-background">
       {/* hero */}
       <section className="relative overflow-hidden bg-[#061a20] text-white">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,rgba(16,185,129,0.25),transparent_55%),radial-gradient(ellipse_at_10%_90%,rgba(14,165,233,0.15),transparent_50%)]" />
-        <div className="container relative mx-auto grid gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:items-center">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_15%,rgba(16,185,129,0.28),transparent_55%),radial-gradient(ellipse_at_5%_95%,rgba(14,165,233,0.16),transparent_50%)]" />
+        <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(#94e2b8_1px,transparent_1px)] [background-size:22px_22px]" />
+        <div className="container relative mx-auto grid gap-12 px-4 pb-16 pt-14 md:pt-20 lg:grid-cols-[1fr_1.05fr] lg:items-center">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-semibold tracking-wide text-emerald-300">
               <FlaskConical className="h-3.5 w-3.5" /> {t("Maabara ya saketi mtandaoni")}
             </p>
-            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-              SWIFT{" "}
-              <span className="bg-gradient-to-r from-emerald-300 to-teal-400 bg-clip-text text-transparent">
-                CIRCUIT LAB
+            <h1 className="mt-5 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.6rem]">
+              {t("Jenga saketi.")}{" "}
+              <span className="bg-gradient-to-r from-emerald-300 via-teal-300 to-cyan-300 bg-clip-text text-transparent">
+                {t("Iwashe papo hapo.")}
               </span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
@@ -250,38 +270,40 @@ function CircuitLabPage() {
                 "Buni saketi, ziunganishe na uzijaribu kabla ya kununua kifaa hata kimoja. Ona voltage, current na waveform papo hapo — moja kwa moja kwenye kivinjari, bila kusakinisha chochote.",
               )}
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/circuit-lab/studio"
-                search={{}}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-emerald-950 shadow-lg shadow-emerald-500/30 transition hover:bg-emerald-400"
+                search={{ example: "led-series" }}
+                className="group inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-semibold text-emerald-950 shadow-lg shadow-emerald-500/30 transition hover:-translate-y-0.5 hover:bg-emerald-400"
               >
-                <Play className="h-4 w-4 fill-current" /> {t("Fungua Studio")}
+                <Play className="h-4 w-4 fill-current" /> {t("Anza bure sasa")}
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
               </Link>
               <a
                 href="#examples"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.03] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
               >
-                {t("Angalia majaribio")} <ArrowRight className="h-4 w-4" />
+                {t("Angalia majaribio")}
               </a>
             </div>
-            <dl className="mt-10 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
-              {stats.map((s) => (
-                <div key={s.l} className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
-                  <dt className="font-display text-2xl font-bold text-emerald-300">{s.n}</dt>
-                  <dd className="mt-0.5 text-[11px] leading-tight text-slate-400">{s.l}</dd>
-                </div>
+            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-400">
+              {[t("Bure kabisa"), t("Hakuna kusakinisha"), t("Simu na kompyuta")].map((x) => (
+                <li key={x} className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-400" /> {x}
+                </li>
               ))}
-            </dl>
+            </ul>
           </div>
           <div className="relative">
-            <div className="absolute -inset-4 rounded-[2rem] bg-emerald-500/10 blur-2xl" />
-            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#071a20] shadow-2xl">
-              <div className="flex items-center gap-1.5 border-b border-white/10 bg-[#0a1c23] px-3 py-2">
+            <div className="absolute -inset-6 rounded-[2.5rem] bg-emerald-500/15 blur-3xl" />
+            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#071a20] shadow-2xl shadow-black/50 ring-1 ring-emerald-400/10">
+              <div className="flex items-center gap-1.5 border-b border-white/10 bg-[#0a1c23] px-3 py-2.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-                <span className="ml-2 font-mono text-[11px] text-slate-400">led-series.json</span>
+                <span className="ml-2 font-mono text-[11px] text-slate-400">
+                  SWIFT CIRCUIT LAB · Studio
+                </span>
                 <span className="ml-auto flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />{" "}
                   {t("Inaendeshwa")}
@@ -291,36 +313,54 @@ function CircuitLabPage() {
                 <HeroSchematic />
               </div>
             </div>
+            <div className="absolute -bottom-5 -left-3 hidden rounded-xl border border-white/10 bg-[#0a1c23]/95 px-4 py-3 shadow-xl backdrop-blur sm:block">
+              <p className="text-[10px] uppercase tracking-wider text-slate-400">LED current</p>
+              <p className="font-mono text-lg font-bold text-emerald-300">15.1 mA</p>
+            </div>
           </div>
+        </div>
+        <div className="relative border-t border-white/10 bg-black/20">
+          <dl className="container mx-auto grid grid-cols-2 gap-px px-4 sm:grid-cols-4">
+            {[
+              { n: `${PARTS.length}`, l: t("Vifaa kwenye maktaba") },
+              { n: `${simulatedCount}`, l: t("Vinasimuliwa kwa hesabu halisi") },
+              { n: `${EXAMPLES.length}`, l: t("Majaribio ya mfano") },
+              { n: "0 TSh", l: t("Gharama") },
+            ].map((s) => (
+              <div key={s.l} className="py-5 text-center">
+                <dt className="font-display text-2xl font-bold text-white sm:text-3xl">{s.n}</dt>
+                <dd className="mt-1 text-xs text-slate-400">{s.l}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      {/* features */}
-      <section className="container mx-auto px-4 py-16">
+      {/* three steps */}
+      <section className="container mx-auto px-4 py-16 md:py-20">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-sm font-semibold uppercase tracking-wider text-primary">
-              {t("Zana ya kitaalamu")}
+              {t("Rahisi kama 1, 2, 3")}
             </p>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              {t("Kila kitu cha kubuni na kujaribu saketi")}
+              {t("Kutoka wazo hadi saketi inayofanya kazi")}
             </h2>
-            <p className="mt-3 text-muted-foreground">
-              {t(
-                "Kwa wanafunzi wa DIT, vyuo na sekondari, walimu na wabunifu wa miradi ya IoT na robotiki.",
-              )}
-            </p>
           </div>
         </Reveal>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((f, i) => (
-            <Reveal key={f.title} delay={i * 60}>
-              <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <f.icon className="h-5 w-5" />
+        <div className="relative mt-12 grid gap-5 md:grid-cols-3">
+          <div className="pointer-events-none absolute left-[16%] right-[16%] top-9 hidden h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent md:block" />
+          {steps.map((s, i) => (
+            <Reveal key={s.title} delay={i * 80}>
+              <div className="relative h-full rounded-2xl border border-border bg-card p-6 text-center shadow-[var(--shadow-card)]">
+                <span className="relative mx-auto flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white shadow-lg shadow-emerald-500/25">
+                  <s.icon className="h-7 w-7" />
+                  <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-card bg-[#061a20] font-display text-xs font-bold text-emerald-300">
+                    {i + 1}
+                  </span>
                 </span>
-                <h3 className="mt-4 font-display text-lg font-semibold">{f.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+                <h3 className="mt-5 font-display text-lg font-semibold">{s.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
               </div>
             </Reveal>
           ))}
@@ -328,14 +368,17 @@ function CircuitLabPage() {
       </section>
 
       {/* examples */}
-      <section id="examples" className="scroll-mt-24 border-y border-border bg-secondary/50 py-16">
+      <section
+        id="examples"
+        className="scroll-mt-24 border-y border-border bg-secondary/40 py-16 md:py-20"
+      >
         <div className="container mx-auto px-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wider text-primary">
                 {t("Jifunze kwa kufanya")}
               </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight">
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
                 {t("Majaribio ya mfano")}
               </h2>
               <p className="mt-2 max-w-xl text-muted-foreground">
@@ -344,272 +387,187 @@ function CircuitLabPage() {
                 )}
               </p>
             </div>
+            <div className="flex rounded-xl border border-border bg-card p-1">
+              {(["all", "Mwanzo", "Kati"] as const).map((lv) => (
+                <button
+                  key={lv}
+                  type="button"
+                  onClick={() => setLevel(lv)}
+                  className={cn(
+                    "rounded-lg px-4 py-1.5 text-sm font-medium transition",
+                    level === lv
+                      ? "bg-primary text-primary-foreground shadow"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {lv === "all" ? t("Yote") : t(lv)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {visible.map(({ ex, circuit }) => (
+              <Link
+                key={ex.id}
+                to="/circuit-lab/studio"
+                search={{ example: ex.id }}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition hover:-translate-y-1 hover:border-primary/50 hover:shadow-[var(--shadow-card)]"
+              >
+                <div className="relative h-44 bg-[#071a20] [background-image:radial-gradient(#1f3d47_1px,transparent_1px)] [background-size:16px_16px]">
+                  <CircuitPreview circuit={circuit} className="h-full w-full p-3" />
+                  <span className="absolute left-3 top-3 rounded-full bg-black/50 px-2.5 py-0.5 text-[11px] font-medium text-slate-200 backdrop-blur">
+                    {circuit.analysis.type === "tran" ? "Transient" : "DC"}
+                  </span>
+                  <span className="absolute inset-0 flex items-center justify-center bg-[#071a20]/70 opacity-0 transition group-hover:opacity-100">
+                    <span className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-emerald-950">
+                      <Play className="h-4 w-4 fill-current" /> {t("Fungua kwenye Studio")}
+                    </span>
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <span
+                    className={cn(
+                      "w-fit rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                      ex.level === "Mwanzo"
+                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                        : "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+                    )}
+                  >
+                    {t(ex.level)}
+                  </span>
+                  <h3 className="mt-2.5 font-display text-base font-semibold">{t(ex.title)}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{t(ex.summary)}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+          {filtered.length > 6 ? (
+            <div className="mt-8 text-center">
+              <button
+                type="button"
+                onClick={() => setShowAll((s) => !s)}
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-semibold transition hover:border-primary/50"
+              >
+                {showAll ? t("Onyesha machache") : `${t("Onyesha yote")} (${filtered.length})`}
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      {/* inside the studio */}
+      <section className="overflow-hidden bg-[#061a20] py-16 text-white md:py-20">
+        <div className="container mx-auto grid gap-12 px-4 lg:grid-cols-2 lg:items-center">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wider text-emerald-300">
+              {t("Zana ya kitaalamu")}
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              {t("Kila kitu cha kubuni na kujaribu saketi")}
+            </h2>
+            <p className="mt-3 text-slate-400">
+              {t(
+                "Kwa wanafunzi wa DIT, vyuo na sekondari, walimu na wabunifu wa miradi ya IoT na robotiki.",
+              )}
+            </p>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              {studioFeatures.map((f) => (
+                <div
+                  key={f.title}
+                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition hover:border-emerald-400/40"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-300">
+                    <f.icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-3 font-semibold">{f.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-400">{f.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="relative">
+            <div className="absolute -inset-6 rounded-[2.5rem] bg-cyan-500/10 blur-3xl" />
+            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#071a20] shadow-2xl">
+              <div className="flex items-center justify-between border-b border-white/10 bg-[#0a1c23] px-4 py-2.5">
+                <span className="text-sm font-semibold">{t("Bridge rectifier na filter")}</span>
+                <span className="flex items-center gap-1.5 text-[11px] text-emerald-300">
+                  <Waves className="h-3.5 w-3.5" /> {t("Oscilloscope")}
+                </span>
+              </div>
+              <div className="h-56 [background-image:radial-gradient(#1f3d47_1px,transparent_1px)] [background-size:16px_16px]">
+                <CircuitPreview
+                  circuit={examples.find((e) => e.ex.id === "bridge-rectifier")!.circuit}
+                  className="h-full w-full p-4"
+                  labels
+                />
+              </div>
+              <div className="relative h-36 border-t border-white/10">
+                <ScopeMock />
+                <div className="absolute right-3 top-2 flex gap-3 font-mono text-[11px]">
+                  <span className="text-cyan-300">● AC</span>
+                  <span className="text-yellow-300">● DC</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* parts teaser */}
+      <section className="container mx-auto px-4 py-16 md:py-20">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:items-center">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wider text-primary">
+              {t("Maktaba ya vifaa")}
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              {PARTS.length} {t("vifaa tayari ndani ya Studio")}
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              {t(
+                "Kutoka resistor na LED hadi Arduino, ESP32, sensors na motor drivers — kila kimoja na alama yake ya kitaalamu.",
+              )}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {CATEGORIES.slice(0, 10).map((c) => (
+                <span
+                  key={c.id}
+                  className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground"
+                >
+                  {language === "en" ? c.en : c.name} · {counts.get(c.id) ?? 0}
+                </span>
+              ))}
+              <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                +{CATEGORIES.length - 10} {t("makundi zaidi")}
+              </span>
+            </div>
             <Link
               to="/circuit-lab/studio"
               search={{}}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+              className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
             >
-              {t("Anza saketi yako")} <ArrowRight className="h-4 w-4" />
+              {t("Fungua maktaba kwenye Studio")} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {EXAMPLES.map((ex, i) => (
-              <Reveal key={ex.id} delay={(i % 4) * 60}>
-                <Link
-                  to="/circuit-lab/studio"
-                  search={{ example: ex.id }}
-                  className="group flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[var(--shadow-card)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={cn(
-                        "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-                        ex.level === "Mwanzo"
-                          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                          : ex.level === "Kati"
-                            ? "bg-amber-500/10 text-amber-700 dark:text-amber-300"
-                            : "bg-rose-500/10 text-rose-700",
-                      )}
-                    >
-                      {t(ex.level)}
-                    </span>
-                    <span className="text-[11px] font-medium text-muted-foreground">
-                      {ex.build().analysis.type === "tran" ? "Transient" : "DC"}
-                    </span>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {featured.map((p, i) => (
+              <Reveal key={p.id} delay={i * 50}>
+                <div className="group rounded-2xl border border-border bg-card p-3 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[var(--shadow-card)]">
+                  <div className="flex h-24 items-center justify-center rounded-xl bg-[#071a20] text-slate-100">
+                    <PartThumb def={p} size={72} />
                   </div>
-                  <h3 className="mt-3 font-display text-base font-semibold">{t(ex.title)}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{t(ex.summary)}</p>
-                  <p className="mt-3 flex-1 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
-                    <Lightbulb className="mr-1 inline h-3.5 w-3.5 text-primary" />
-                    {t(ex.goal)}
-                  </p>
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
-                    {t("Fungua kwenye Studio")}{" "}
-                    <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-                  </span>
-                </Link>
+                  <p className="mt-2 truncate text-center text-sm font-semibold">{t(p.name)}</p>
+                </div>
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* library explorer */}
-      <section id="library" className="container mx-auto scroll-mt-24 px-4 py-16">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-primary">
-              {t("Maktaba ya vifaa")}
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight">
-              {PARTS.length} {t("vifaa, kila kimoja na alama yake")}
-            </h2>
-            <p className="mt-2 max-w-2xl text-muted-foreground">
-              {t(
-                "Vifaa vyenye alama ya kijani vinasimuliwa kwa hesabu halisi. Modules na ICs nyingine zinachorwa na kuingia kwenye BOM; simulation yake inakuja hatua kwa hatua.",
-              )}
-            </p>
-          </div>
-          <label className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={q}
-              onChange={(e) => {
-                setQ(e.target.value);
-                setLimit(48);
-              }}
-              placeholder={t("Tafuta kifaa…")}
-              className="h-11 w-full rounded-xl border border-input bg-card pl-9 pr-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </label>
-        </div>
-        <div className="mt-6 flex gap-2 overflow-x-auto pb-2">
-          <button
-            type="button"
-            onClick={() => setCat("all")}
-            className={cn(
-              "shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition",
-              cat === "all"
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-card hover:border-primary/50",
-            )}
-          >
-            {t("Vyote")} · {PARTS.length}
-          </button>
-          {CATEGORIES.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => {
-                setCat(c.id);
-                setLimit(48);
-              }}
-              className={cn(
-                "shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition",
-                cat === c.id
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card hover:border-primary/50",
-              )}
-            >
-              {language === "en" ? c.en : c.name} · {counts.get(c.id) ?? 0}
-            </button>
-          ))}
-        </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {list.slice(0, limit).map((p) => (
-            <div
-              key={p.id}
-              className="group flex flex-col rounded-2xl border border-border bg-card p-3 transition hover:border-primary/40 hover:shadow-[var(--shadow-card)]"
-            >
-              <div
-                className={cn(
-                  "flex h-20 items-center justify-center rounded-xl bg-[#071a20]",
-                  isSimulated(p) ? "text-slate-100" : "text-sky-200/80",
-                )}
-              >
-                <PartThumb def={p} size={64} />
-              </div>
-              <p className="mt-2 line-clamp-1 text-sm font-semibold" title={t(p.name)}>
-                {t(p.name)}
-              </p>
-              <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground">
-                {t(p.description)}
-              </p>
-              <div className="mt-auto flex items-center gap-1.5 pt-2">
-                <span
-                  className={cn(
-                    "h-1.5 w-1.5 rounded-full",
-                    isSimulated(p) ? "bg-emerald-500" : "bg-sky-400",
-                  )}
-                />
-                <span className="text-[10px] font-medium text-muted-foreground">
-                  {isSimulated(p) ? t("Inasimuliwa") : t("Mchoro na BOM")}
-                </span>
-                {p.package ? (
-                  <span className="ml-auto truncate text-[10px] text-muted-foreground">
-                    {p.package}
-                  </span>
-                ) : null}
-              </div>
-            </div>
-          ))}
-        </div>
-        {list.length > limit ? (
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={() => setLimit((l) => l + 60)}
-              className="rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-semibold hover:border-primary/50"
-            >
-              {t("Onyesha zaidi")} ({list.length - limit})
-            </button>
-          </div>
-        ) : null}
-        {!list.length ? (
-          <p className="mt-8 text-center text-muted-foreground">
-            {t("Hakuna kifaa kinacholingana.")}
-          </p>
-        ) : null}
-      </section>
-
-      {/* how it works + roadmap */}
-      <section className="bg-[#061a20] py-16 text-white">
-        <div className="container mx-auto grid gap-12 px-4 lg:grid-cols-2">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-emerald-300">
-              {t("Jinsi inavyofanya kazi")}
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight">
-              {t("Kutoka wazo hadi saketi inayofanya kazi")}
-            </h2>
-            <ol className="mt-8 space-y-5">
-              {[
-                {
-                  icon: Boxes,
-                  title: t("Chagua vifaa"),
-                  body: t("Tafuta kwenye maktaba au buruta kifaa kwenye ubao."),
-                },
-                {
-                  icon: Layers,
-                  title: t("Unganisha"),
-                  body: t("Bofya pini moja kisha nyingine — waya unajichora kwa pembe za mraba."),
-                },
-                {
-                  icon: Cpu,
-                  title: t("Endesha"),
-                  body: t("Injini inajenga netlist, inatatua milinganyo na kukuonyesha matokeo."),
-                },
-                {
-                  icon: ShoppingCart,
-                  title: t("Jenga kwa kweli"),
-                  body: t(
-                    "Pakua BOM na uombe vifaa kupitia huduma ya SwiftTech ya upatikanaji wa vifaa.",
-                  ),
-                },
-              ].map((s, i) => (
-                <li key={s.title} className="flex gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-400/15 font-display font-bold text-emerald-300">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <p className="flex items-center gap-2 font-semibold">
-                      <s.icon className="h-4 w-4 text-emerald-300" /> {s.title}
-                    </p>
-                    <p className="mt-0.5 text-sm text-slate-400">{s.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-emerald-300">
-              {t("Ramani ya maendeleo")}
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight">
-              {t("Tunajenga kwa awamu")}
-            </h2>
-            <div className="mt-8 space-y-4">
-              {roadmap.map((r) => (
-                <div
-                  key={r.phase}
-                  className={cn(
-                    "rounded-2xl border p-5",
-                    r.done
-                      ? "border-emerald-400/40 bg-emerald-400/[0.06]"
-                      : "border-white/10 bg-white/[0.03]",
-                  )}
-                >
-                  <p className="flex items-center gap-2 font-display font-semibold">
-                    {r.done ? (
-                      <ListChecks className="h-4 w-4 text-emerald-300" />
-                    ) : (
-                      <Rocket className="h-4 w-4 text-slate-400" />
-                    )}
-                    {r.phase}
-                  </p>
-                  <ul className="mt-2 grid gap-1 text-sm text-slate-300 sm:grid-cols-2">
-                    {r.items.map((it) => (
-                      <li key={it} className="flex gap-2">
-                        <span
-                          className={cn(
-                            "mt-2 h-1.5 w-1.5 shrink-0 rounded-full",
-                            r.done ? "bg-emerald-400" : "bg-slate-500",
-                          )}
-                        />
-                        {it}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* CTA */}
-      <section className="container mx-auto px-4 py-16">
-        <div className="relative overflow-hidden rounded-3xl bg-[image:var(--gradient-hero)] p-8 text-white sm:p-12">
+      <section className="container mx-auto px-4 pb-20">
+        <div className="relative overflow-hidden rounded-3xl bg-[#061a20] p-8 text-white sm:p-12">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_90%_0%,rgba(16,185,129,0.35),transparent_55%)]" />
           <div className="relative flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
               <p className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
@@ -623,11 +581,15 @@ function CircuitLabPage() {
                   "Ni bure, inafanya kazi kwenye simu na kompyuta, na miradi yako inahifadhiwa kwenye kifaa chako.",
                 )}
               </p>
+              <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-400">
+                <Rocket className="h-3.5 w-3.5" />{" "}
+                {t("Inakuja: ngspice kamili, code halisi ya Arduino na madarasa ya walimu.")}
+              </p>
             </div>
             <Link
               to="/circuit-lab/studio"
               search={{}}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-emerald-950 shadow-lg shadow-emerald-500/30 hover:bg-emerald-400"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-semibold text-emerald-950 shadow-lg shadow-emerald-500/30 transition hover:-translate-y-0.5 hover:bg-emerald-400"
             >
               <Play className="h-4 w-4 fill-current" /> {t("Fungua Studio")}
             </Link>

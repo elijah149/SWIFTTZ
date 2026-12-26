@@ -142,6 +142,22 @@ function IconBtn({
 /*                                 library                                  */
 /* ------------------------------------------------------------------------ */
 
+const POPULAR_PARTS = [
+  "battery-9v",
+  "dc-source",
+  "ground",
+  "resistor",
+  "led-red",
+  "push-button",
+  "cap-elec-100u",
+  "bc547",
+  "voltmeter",
+  "ammeter",
+  "scope-probe",
+  "arduino-uno",
+];
+const WELCOME_KEY = "swift-circuit-lab:welcome-seen";
+
 function LibraryPanel({
   onPick,
   activeId,
@@ -161,6 +177,16 @@ function LibraryPanel({
     for (const p of list) m.set(p.category, [...(m.get(p.category) ?? []), p]);
     return CATEGORIES.filter((c) => m.has(c.id)).map((c) => ({ c, parts: m.get(c.id)! }));
   }, [list]);
+  const sections = useMemo(() => {
+    const groups = grouped.map(({ c, parts }) => ({
+      key: c.id as string,
+      label: language === "en" ? c.en : c.name,
+      parts,
+    }));
+    if (q.trim() || cat !== "all") return groups;
+    const popular = POPULAR_PARTS.map((id) => getPart(id)).filter((p): p is PartDef => Boolean(p));
+    return [{ key: "popular", label: t("Vinavyotumika sana"), parts: popular }, ...groups];
+  }, [grouped, q, cat, language, t]);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -195,11 +221,16 @@ function LibraryPanel({
         </select>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
-        {grouped.map(({ c, parts }) => (
-          <section key={c.id} className="mb-3">
-            <p className="sticky top-0 z-10 bg-[#0a1c23]/95 px-1 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 backdrop-blur">
-              {language === "en" ? c.en : c.name}{" "}
-              <span className="text-slate-600">· {parts.length}</span>
+        {sections.map(({ key: sectionKey, label, parts }) => (
+          <section key={sectionKey} className="mb-3">
+            <p
+              className={cn(
+                "sticky top-0 z-10 bg-[#0a1c23]/95 px-1 py-1 text-[10px] font-semibold uppercase tracking-wider backdrop-blur",
+                sectionKey === "popular" ? "text-emerald-300" : "text-slate-400",
+              )}
+            >
+              {sectionKey === "popular" ? "★ " : ""}
+              {label} <span className="text-slate-600">· {parts.length}</span>
             </p>
             <div className="grid grid-cols-3 gap-1.5">
               {parts.map((p) => (
@@ -311,7 +342,9 @@ function Stat({
     tone === "sky" ? "text-sky-300" : tone === "amber" ? "text-amber-300" : "text-emerald-300";
   return (
     <div className="rounded-lg border border-white/10 bg-black/20 px-2.5 py-2">
-      <p className="text-[10px] uppercase tracking-wider text-slate-400">{label}</p>
+      <p className="truncate text-[10px] uppercase tracking-wide text-slate-400" title={label}>
+        {label}
+      </p>
       <p className={cn("font-mono text-sm font-semibold", c)}>{value}</p>
     </div>
   );
@@ -1068,6 +1101,22 @@ export function CircuitStudio({ exampleId }: { exampleId?: string | undefined })
   const [bottomOpen, setBottomOpen] = useState(true);
   const canvasBox = useRef<HTMLDivElement>(null);
   const loaded = useRef(false);
+  const [welcome, setWelcome] = useState(false);
+  useEffect(() => {
+    try {
+      if (!window.localStorage.getItem(WELCOME_KEY)) setWelcome(true);
+    } catch {
+      /* storage unavailable: skip the tour */
+    }
+  }, []);
+  const closeWelcome = () => {
+    setWelcome(false);
+    try {
+      window.localStorage.setItem(WELCOME_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+  };
 
   const fit = useCallback((c: Circuit) => {
     const el = canvasBox.current;
@@ -1681,6 +1730,40 @@ export function CircuitStudio({ exampleId }: { exampleId?: string | undefined })
               onInspect={() => setMobilePanel("inspector")}
             />
 
+            {circuit.parts.length === 0 && !welcome ? (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+                <div className="pointer-events-auto max-w-sm rounded-2xl border border-dashed border-emerald-400/30 bg-[#0a1c23]/85 p-6 text-center shadow-2xl backdrop-blur">
+                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300">
+                    <Boxes className="h-6 w-6" />
+                  </span>
+                  <p className="mt-3 font-display text-base font-semibold text-white">
+                    {t("Ubao uko tayari")}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-400">
+                    {t(
+                      "Chagua kifaa kwenye maktaba kisha bofya ubaoni kukiweka — au anza na jaribio la mfano.",
+                    )}
+                  </p>
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setMobilePanel("library")}
+                      className="rounded-lg bg-white/10 px-3 py-2 text-sm font-medium text-white hover:bg-white/15 lg:hidden"
+                    >
+                      {t("Fungua maktaba")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOpenSheet(true)}
+                      className="rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-emerald-950 hover:bg-emerald-400"
+                    >
+                      {t("Fungua jaribio la mfano")}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
             {/* floating tool palette */}
             <div className="absolute left-2 top-2 flex flex-col gap-1 rounded-xl border border-white/10 bg-[#0a1c23]/90 p-1 shadow-xl backdrop-blur">
               <IconBtn
@@ -1922,6 +2005,83 @@ export function CircuitStudio({ exampleId }: { exampleId?: string | undefined })
       </Sheet>
 
       <OpenSheet open={openSheet} onOpenChange={setOpenSheet} onLoad={load} />
+
+      {welcome ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("Karibu Studio")}
+        >
+          <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-[#0a1c23] shadow-2xl">
+            <div className="relative bg-[radial-gradient(ellipse_at_80%_0%,rgba(16,185,129,0.35),transparent_60%)] px-6 pb-4 pt-6">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-emerald-950">
+                <CircuitBoard className="h-5 w-5" />
+              </span>
+              <h2 className="mt-3 font-display text-xl font-bold text-white">
+                {t("Karibu SWIFT CIRCUIT LAB")}
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                {t("Hatua tatu tu za kuwasha saketi yako ya kwanza:")}
+              </p>
+            </div>
+            <ol className="space-y-3 px-6 py-4">
+              {[
+                {
+                  icon: <Boxes className="h-4 w-4" />,
+                  title: t("Weka vifaa"),
+                  body: t(
+                    "Bofya kifaa kwenye maktaba, kisha bofya ubaoni. Kwenye simu kinawekwa katikati.",
+                  ),
+                },
+                {
+                  icon: <Spline className="h-4 w-4" />,
+                  title: t("Unganisha nyaya"),
+                  body: t("Bofya pini ya kifaa kimoja kisha pini ya kingine. Usisahau Ground."),
+                },
+                {
+                  icon: <Play className="h-4 w-4" />,
+                  title: t("Bonyeza Endesha"),
+                  body: t(
+                    "Ona LED zikiwaka, current ikitembea na vipimo. Bofya swichi kuzibadilisha.",
+                  ),
+                },
+              ].map((st, i) => (
+                <li key={st.title} className="flex gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-400/15 text-emerald-300">
+                    {st.icon}
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-white">
+                      {i + 1}. {st.title}
+                    </p>
+                    <p className="text-xs leading-relaxed text-slate-400">{st.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="flex flex-wrap justify-end gap-2 border-t border-white/10 px-6 py-4">
+              <button
+                type="button"
+                onClick={closeWelcome}
+                className="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/5"
+              >
+                {t("Nimeelewa")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  closeWelcome();
+                  start();
+                }}
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-emerald-950 hover:bg-emerald-400"
+              >
+                <Play className="h-4 w-4 fill-current" /> {t("Endesha mfano huu")}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
