@@ -384,6 +384,15 @@ export const EXAMPLES: Example[] = [
   },
 ];
 
+/** A fresh circuit with a 9V battery already connected to Ground. */
+export function starterCircuit(name = "New circuit") {
+  const { c, place, path, ground } = builder(name, { type: "op" });
+  place("battery-9v", 100, 200, 1);
+  path([100, 240], [100, 300]);
+  ground(100, 300);
+  return c;
+}
+
 export function exampleById(id: string) {
   return EXAMPLES.find((e) => e.id === id) ?? null;
 }

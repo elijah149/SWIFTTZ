@@ -3,8 +3,12 @@ import { CircuitStudio } from "@/components/circuit/Studio";
 import { tStatic } from "@/lib/i18n";
 
 export const Route = createFileRoute("/circuit-lab/studio")({
-  validateSearch: (search: Record<string, unknown>): { example?: string } =>
-    typeof search["example"] === "string" ? { example: search["example"] } : {},
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { example?: string; new?: "blank" | "starter" } => ({
+    ...(typeof search["example"] === "string" ? { example: search["example"] } : {}),
+    ...(search["new"] === "blank" || search["new"] === "starter" ? { new: search["new"] } : {}),
+  }),
   head: () => ({
     meta: [
       { title: tStatic("Studio — SWIFT CIRCUIT LAB") },
@@ -21,6 +25,6 @@ export const Route = createFileRoute("/circuit-lab/studio")({
 });
 
 function StudioPage() {
-  const { example } = Route.useSearch();
-  return <CircuitStudio exampleId={example} />;
+  const search = Route.useSearch();
+  return <CircuitStudio exampleId={search.example} newMode={search.new} />;
 }

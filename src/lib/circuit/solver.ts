@@ -6,6 +6,7 @@
  * (e.g. ngspice compiled to WebAssembly) can replace it behind `simulate()`.
  */
 import { getPart, type PartDef } from "./parts";
+import { resultIssues } from "./checks";
 import { buildNetlist, diodeIs, type Issue, type Netlist } from "./netlist";
 import type { Analysis, Circuit, PartInstance } from "./model";
 
@@ -963,14 +964,14 @@ function solveOp(built: Built, netCount: number, t = 0) {
 const singularIssue: Issue = {
   level: "error",
   code: "singular",
-  message:
-    "Matrix ya saketi haitatuliki: huenda kuna voltage sources mbili sambamba, inductor/ammeter imefupisha chanzo, au sehemu haijaunganishwa na ground.",
+  message: "The circuit equations cannot be solved (singular matrix).",
+  hint: "Usual causes: two voltage sources or ammeters in parallel, a section that is not connected to Ground, or a source shorted by a wire. Check the warnings above and the red markers on the board.",
 };
 const convergenceIssue: Issue = {
   level: "error",
   code: "convergence",
-  message:
-    "Simulation haikufikia jibu (Newton haikukonverji). Angalia thamani za vifaa au punguza time step.",
+  message: "The simulation did not converge (no stable answer found).",
+  hint: "Check for extreme part values (e.g. 0 Ω or 1 TΩ), and for Transient try a smaller time step.",
 };
 
 export function simulate(circuit: Circuit, analysis: Analysis = circuit.analysis): SimResult {
@@ -981,7 +982,10 @@ export function simulate(circuit: Circuit, analysis: Analysis = circuit.analysis
   if (built.size === 0)
     return {
       ok: false,
-      issues: [...netlist.issues, { level: "info", code: "empty", message: "Weka vifaa kwanza." }],
+      issues: [
+        ...netlist.issues,
+        { level: "info", code: "empty", message: "The board is empty — add some parts first." },
+      ],
       netlist,
     };
 
@@ -993,13 +997,14 @@ export function simulate(circuit: Circuit, analysis: Analysis = circuit.analysis
         issues: [...netlist.issues, r.reason === "singular" ? singularIssue : convergenceIssue],
         netlist,
       };
+    const opParts = readAll(built, r.x, { t: 0, dt: 0, scale: 1 });
     return {
       ok: true,
       type: "op",
       netlist,
       nodeV: nodeVoltages(r.x, netlist.netCount),
-      parts: readAll(built, r.x, { t: 0, dt: 0, scale: 1 }),
-      issues: netlist.issues,
+      parts: opParts,
+      issues: [...netlist.issues, ...resultIssues(circuit, opParts, netlist)],
       iterations: r.iter,
     };
   }
@@ -1069,5 +1074,16 @@ export function simulate(circuit: Circuit, analysis: Analysis = circuit.analysis
     if (!accepted) return { ok: false, issues: [...issues, convergenceIssue], netlist };
   }
 
+  // Judge over-current etc. at the worst moment of the run, not just the last frame.
+  const worst: Record<string, PartResult> = {};
+  for (const frame of parts)
+    for (const [id, r] of Object.entries(frame))
+      if (
+        !worst[id] ||
+        Math.abs(r.i) > Math.abs(worst[id]!.i) ||
+        Math.abs(r.p) > Math.abs(worst[id]!.p)
+      )
+        worst[id] = r;
+  issues.push(...resultIssues(circuit, worst, netlist).filter((i) => i.code !== "led-reversed"));
   return { ok: true, type: "tran", netlist, times, nodeV, parts, issues, stepsTaken: steps };
 }

@@ -34,6 +34,10 @@ import {
   ListTree,
   ShoppingCart,
   Terminal,
+  AlertTriangle,
+  CheckCircle2,
+  Lightbulb,
+  XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -58,7 +62,7 @@ import { simulate, type PartResult, type SimResult } from "@/lib/circuit/solver"
 import { buildNetlist, toSpice } from "@/lib/circuit/netlist";
 import { wireFlows } from "@/lib/circuit/flow";
 import { buildBom, bomCsv } from "@/lib/circuit/bom";
-import { EXAMPLES, exampleById } from "@/lib/circuit/examples";
+import { EXAMPLES, exampleById, starterCircuit } from "@/lib/circuit/examples";
 import {
   autosave,
   deleteProject,
@@ -354,6 +358,7 @@ function Inspector({
   circuit,
   selection,
   result,
+  series,
   onParam,
   onRef,
   onRotate,
@@ -364,6 +369,8 @@ function Inspector({
   circuit: Circuit;
   selection: Selection;
   result: PartResult | null;
+  /** the selected part over a whole transient run */
+  series?: PartResult[] | undefined;
   onParam: (id: string, k: string, v: ParamValue, live?: boolean) => void;
   onRef: (id: string, ref: string) => void;
   onRotate: () => void;
@@ -643,6 +650,32 @@ function Inspector({
         </div>
       ) : null}
 
+      {series && series.length > 2 && def.model !== "GND"
+        ? (() => {
+            const isA = def.model === "METER_A";
+            const vals = series.map((r) => (isA ? r.i : (r.reading ?? r.v)));
+            const unit = isA ? "A" : "V";
+            const max = Math.max(...vals);
+            const min = Math.min(...vals);
+            const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+            const rms = Math.sqrt(vals.reduce((a, b) => a + b * b, 0) / vals.length);
+            return (
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  {t("Vipimo vya muda wote")}
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <Stat label="Max" value={formatSI(max, unit)} />
+                  <Stat label="Min" value={formatSI(min, unit)} tone="sky" />
+                  <Stat label="Avg (DC)" value={formatSI(avg, unit)} tone="amber" />
+                  <Stat label="RMS" value={formatSI(rms, unit)} />
+                  <Stat label="Peak-to-peak" value={formatSI(max - min, unit)} tone="sky" />
+                </div>
+              </div>
+            );
+          })()
+        : null}
+
       <div>
         <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
           {t("Pini")}
@@ -764,36 +797,82 @@ function BottomPanel({
       </div>
       <div className="min-h-0 flex-1 overflow-auto p-3 text-sm">
         {tab === "console" ? (
-          <div className="space-y-1 font-mono text-xs">
+          <div className="space-y-2 text-xs">
+            {(() => {
+              const errs = issues.filter((i) => i.level === "error").length;
+              const warns = issues.filter((i) => i.level === "warning").length;
+              const ok = errs === 0 && warns === 0;
+              return (
+                <div
+                  className={cn(
+                    "flex items-center gap-2 rounded-lg border px-3 py-2 font-semibold",
+                    errs
+                      ? "border-red-500/30 bg-red-500/10 text-red-200"
+                      : warns
+                        ? "border-amber-500/30 bg-amber-500/10 text-amber-100"
+                        : "border-emerald-500/30 bg-emerald-500/10 text-emerald-200",
+                  )}
+                >
+                  {errs ? (
+                    <XCircle className="h-4 w-4 shrink-0" />
+                  ) : warns ? (
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  )}
+                  {ok
+                    ? circuit.parts.length
+                      ? "No problems found — the circuit is wired correctly."
+                      : "The board is empty — add parts from the library to start."
+                    : `${errs ? `${errs} error${errs > 1 ? "s" : ""}` : ""}${errs && warns ? ", " : ""}${
+                        warns ? `${warns} warning${warns > 1 ? "s" : ""}` : ""
+                      } — click a message to find the part on the board.`}
+                </div>
+              );
+            })()}
             {issues.map((i, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => i.partId && onSelect(i.partId)}
                 className={cn(
-                  "flex w-full items-start gap-2 rounded px-2 py-1 text-left",
+                  "flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left transition hover:brightness-125",
                   i.level === "error"
-                    ? "bg-red-500/10 text-red-300"
+                    ? "border-red-500/20 bg-red-500/[0.07]"
                     : i.level === "warning"
-                      ? "bg-amber-500/10 text-amber-200"
-                      : "text-sky-200",
+                      ? "border-amber-500/20 bg-amber-500/[0.06]"
+                      : "border-sky-500/15 bg-sky-500/[0.05]",
                 )}
               >
-                <span className="font-bold uppercase">
-                  {i.level === "error" ? "ERR" : i.level === "warning" ? "WARN" : "INFO"}
+                <span
+                  className={cn(
+                    "mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-bold",
+                    i.level === "error"
+                      ? "bg-red-500 text-white"
+                      : i.level === "warning"
+                        ? "bg-amber-400 text-amber-950"
+                        : "bg-sky-500/30 text-sky-100",
+                  )}
+                >
+                  {i.level === "error" ? "ERROR" : i.level === "warning" ? "WARNING" : "INFO"}
                 </span>
-                <span>{t(i.message)}</span>
+                <span className="min-w-0">
+                  <span className="block font-medium text-slate-100">{i.message}</span>
+                  {i.hint ? (
+                    <span className="mt-0.5 flex gap-1 text-slate-400">
+                      <Lightbulb className="mt-px h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      {i.hint}
+                    </span>
+                  ) : null}
+                </span>
               </button>
             ))}
-            {log.map((l, i) => (
-              <p key={`l${i}`} className="px-2 text-slate-400">
-                {l}
-              </p>
-            ))}
-            {!issues.length && !log.length ? (
-              <p className="px-2 text-slate-500">
-                {t("Hakuna ujumbe. Bonyeza Endesha kuanza simulation.")}
-              </p>
+            {log.length ? (
+              <div className="rounded-lg bg-black/25 p-2 font-mono text-[11px] text-slate-500">
+                {log.map((l, i) => (
+                  <p key={`l${i}`}>{l}</p>
+                ))}
+              </div>
             ) : null}
           </div>
         ) : null}
@@ -1073,11 +1152,102 @@ function OpenSheet({
   );
 }
 
+function NewDialog({
+  open,
+  onClose,
+  onCreate,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onCreate: (kind: "blank" | "starter" | "example", newTab: boolean) => void;
+}) {
+  const { t } = useI18n();
+  const [newTab, setNewTab] = useState(false);
+  if (!open) return null;
+  const options = [
+    {
+      kind: "blank" as const,
+      icon: <FilePlus2 className="h-5 w-5" />,
+      title: t("Saketi tupu"),
+      body: t("Ubao safi kabisa — anza kutoka mwanzo."),
+    },
+    {
+      kind: "starter" as const,
+      icon: <Zap className="h-5 w-5" />,
+      title: t("Betri + Ground tayari"),
+      body: t("Betri ya 9V imeshaunganishwa na Ground — ongeza vifaa vyako tu."),
+    },
+    {
+      kind: "example" as const,
+      icon: <FolderOpen className="h-5 w-5" />,
+      title: t("Kutoka kwenye mfano"),
+      body: t("Chagua jaribio kati ya 12 na ulibadilishe."),
+    },
+  ];
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("Kazi mpya")}
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-[#0a1c23] shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4 px-6 pt-6">
+          <div>
+            <h2 className="font-display text-xl font-bold text-white">{t("Kazi mpya")}</h2>
+            <p className="mt-1 text-sm text-slate-400">
+              {t("Saketi ulizobadilisha huhifadhiwa zenyewe kwenye Miradi yangu.")}
+            </p>
+          </div>
+          <IconBtn label={t("Funga")} onClick={onClose}>
+            <XCircle className="h-4 w-4" />
+          </IconBtn>
+        </div>
+        <div className="grid gap-3 p-6 sm:grid-cols-3">
+          {options.map((o) => (
+            <button
+              key={o.kind}
+              type="button"
+              onClick={() => onCreate(o.kind, newTab)}
+              className="group flex flex-col items-start rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left transition hover:-translate-y-0.5 hover:border-emerald-400/60 hover:bg-emerald-400/10"
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-300 transition group-hover:bg-emerald-400 group-hover:text-emerald-950">
+                {o.icon}
+              </span>
+              <span className="mt-3 text-sm font-semibold text-white">{o.title}</span>
+              <span className="mt-1 text-xs leading-relaxed text-slate-400">{o.body}</span>
+            </button>
+          ))}
+        </div>
+        <label className="flex cursor-pointer items-center gap-3 border-t border-white/10 px-6 py-4 text-sm text-slate-300">
+          <Switch checked={newTab} onCheckedChange={setNewTab} />
+          <span>
+            {t("Fungua kwenye tab mpya ya kivinjari")}
+            <span className="block text-xs text-slate-500">
+              {t("Kazi ya sasa inabaki wazi kwenye tab hii.")}
+            </span>
+          </span>
+        </label>
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------------ */
 /*                                  studio                                  */
 /* ------------------------------------------------------------------------ */
 
-export function CircuitStudio({ exampleId }: { exampleId?: string | undefined }) {
+export function CircuitStudio({
+  exampleId,
+  newMode,
+}: {
+  exampleId?: string | undefined;
+  newMode?: "blank" | "starter" | undefined;
+}) {
   const { t } = useI18n();
   const [circuit, setCircuit] = useState<Circuit>(() => emptyCircuit());
   const [projectId, setProjectId] = useState(() => uid("prj"));
@@ -1097,6 +1267,7 @@ export function CircuitStudio({ exampleId }: { exampleId?: string | undefined })
   const [tab, setTab] = useState<Tab>("console");
   const [log, setLog] = useState<string[]>([]);
   const [openSheet, setOpenSheet] = useState(false);
+  const [newOpen, setNewOpen] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<"library" | "inspector" | "bottom" | null>(null);
   const [bottomOpen, setBottomOpen] = useState(true);
   const canvasBox = useRef<HTMLDivElement>(null);
@@ -1146,15 +1317,23 @@ export function CircuitStudio({ exampleId }: { exampleId?: string | undefined })
   useEffect(() => {
     if (loaded.current) return;
     loaded.current = true;
+    // Drop ?example / ?new from the address so a refresh does not wipe the work.
+    if (exampleId || newMode) window.history.replaceState(null, "", window.location.pathname);
+    if (newMode === "blank") return load(emptyCircuit(t("Saketi mpya")));
+    if (newMode === "starter") return load(starterCircuit(t("Saketi mpya")));
     const ex = exampleId ? exampleById(exampleId) : null;
     if (ex) return load(ex.build());
     const auto = loadAutosave();
     if (auto?.circuit?.parts?.length) return load(auto.circuit, auto.id);
     load(EXAMPLES[0]!.build());
-  }, [exampleId, load]);
+  }, [exampleId, newMode, load, t]);
 
   useEffect(() => {
-    const id = setTimeout(() => autosave(projectId, circuit), 600);
+    const id = setTimeout(() => {
+      autosave(projectId, circuit);
+      // every circuit with parts is kept in "My projects", so work in other tabs is never lost
+      if (circuit.parts.length && past.current.length) saveProject(projectId, circuit);
+    }, 600);
     return () => clearTimeout(id);
   }, [circuit, projectId]);
 
@@ -1325,14 +1504,14 @@ export function CircuitStudio({ exampleId }: { exampleId?: string | undefined })
         setTab("console");
         setPlaying(false);
         setLog((l) => [
-          ...l.slice(-30),
-          `${new Date().toLocaleTimeString()} — ${t("Simulation imeshindwa")}`,
+          ...l.slice(-4),
+          `${new Date().toLocaleTimeString()} — Simulation failed — see the messages above`,
         ]);
         return r;
       }
       setLog((l) => [
-        ...l.slice(-30),
-        `${new Date().toLocaleTimeString()} — ${r.type === "op" ? `DC OP: ${r.iterations} ${t("mizunguko")}` : `Transient: ${r.times.length} ${t("hatua")}`} · ${ms.toFixed(1)} ms · ${r.netlist.netCount} nets`,
+        ...l.slice(-4),
+        `${new Date().toLocaleTimeString()} — ${r.type === "op" ? `DC operating point: ${r.iterations} iterations` : `Transient: ${r.times.length} time steps`} · ${ms.toFixed(1)} ms · ${r.netlist.netCount} nets`,
       ]);
       if (r.type === "tran") {
         if (!keepFrame) setFrame(0);
@@ -1346,10 +1525,32 @@ export function CircuitStudio({ exampleId }: { exampleId?: string | undefined })
   const start = useCallback(() => {
     setRunning(true);
     setTool({ type: "select" });
-    const r = runSim(circuit);
+    let c = circuit;
+    // AC / pulse sources and blinking boards only make sense over time: switch to Transient.
+    if (c.analysis.type === "op") {
+      let freq = 0;
+      let mcu = false;
+      for (const p of c.parts) {
+        const d = getPart(p.partId);
+        if (!d) continue;
+        if (d.model === "VAC" || d.model === "VPULSE")
+          freq = Math.max(freq, Number(p.params["freq"] ?? d.defaults["freq"] ?? 50));
+        if (d.model === "MCU" && String(p.params["fn"] ?? d.defaults["fn"]) === "blink") mcu = true;
+      }
+      if (freq > 0 || mcu) {
+        const stop = freq > 0 ? Math.min(10, 5 / freq) : 3;
+        c = { ...c, analysis: { type: "tran", stop, step: stop / 1000 } };
+        change(c);
+        setLog((l) => [
+          ...l.slice(-4),
+          `${new Date().toLocaleTimeString()} — Time-varying source found: switched to Transient (${formatSI(stop, "s", 3)}).`,
+        ]);
+      }
+    }
+    const r = runSim(c);
     if (r.ok && r.type === "op" && tab === "console") setTab("results");
     if (r.ok && r.type === "tran" && tab !== "scope") setTab("scope");
-  }, [circuit, runSim, tab]);
+  }, [circuit, runSim, tab, change]);
   const stop = useCallback(() => {
     setRunning(false);
     setPlaying(false);
@@ -1406,6 +1607,9 @@ export function CircuitStudio({ exampleId }: { exampleId?: string | undefined })
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, result]);
+
+  const liveIssuesAll = useMemo(() => buildNetlist(circuit).issues, [circuit]);
+  const boardIssues = result && (running || !result.ok) ? result.issues : liveIssuesAll;
 
   const frameParts = useMemo(() => {
     if (!running || !result?.ok) return null;
@@ -1548,6 +1752,11 @@ export function CircuitStudio({ exampleId }: { exampleId?: string | undefined })
       circuit={circuit}
       selection={selection}
       result={selectedPart && frameParts ? (frameParts[selectedPart] ?? null) : null}
+      series={
+        running && selectedPart && result?.ok && result.type === "tran"
+          ? result.parts.map((f) => f[selectedPart]).filter((r): r is PartResult => Boolean(r))
+          : undefined
+      }
       onParam={setParam}
       onRef={(id, ref) =>
         change({ ...circuit, parts: circuit.parts.map((p) => (p.id === id ? { ...p, ref } : p)) })
@@ -1596,9 +1805,13 @@ export function CircuitStudio({ exampleId }: { exampleId?: string | undefined })
         />
         <div className="ml-auto flex items-center gap-0.5">
           <div className="hidden items-center gap-0.5 sm:flex">
-            <IconBtn label={t("Saketi mpya")} onClick={() => load(emptyCircuit(t("Saketi mpya")))}>
-              <FilePlus2 className="h-4 w-4" />
-            </IconBtn>
+            <button
+              type="button"
+              onClick={() => setNewOpen(true)}
+              className="mr-1 inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 text-sm font-medium text-white transition hover:border-emerald-400/50 hover:bg-emerald-400/10"
+            >
+              <FilePlus2 className="h-4 w-4 text-emerald-300" /> {t("Mpya")}
+            </button>
             <IconBtn label={t("Fungua")} onClick={() => setOpenSheet(true)}>
               <FolderOpen className="h-4 w-4" />
             </IconBtn>
@@ -1634,6 +1847,9 @@ export function CircuitStudio({ exampleId }: { exampleId?: string | undefined })
           </IconBtn>
           <IconBtn label={t("Rudia (Ctrl Y)")} onClick={redo} disabled={!future.current.length}>
             <Redo2 className="h-4 w-4" />
+          </IconBtn>
+          <IconBtn label={t("Saketi mpya")} onClick={() => setNewOpen(true)} className="sm:hidden">
+            <FilePlus2 className="h-4 w-4" />
           </IconBtn>
           <IconBtn label={t("Fungua")} onClick={() => setOpenSheet(true)} className="sm:hidden">
             <FolderOpen className="h-4 w-4" />
@@ -1728,6 +1944,7 @@ export function CircuitStudio({ exampleId }: { exampleId?: string | undefined })
                 setParam(id, k, !inst.params[k], true);
               }}
               onInspect={() => setMobilePanel("inspector")}
+              issues={boardIssues}
             />
 
             {circuit.parts.length === 0 && !welcome ? (
@@ -2005,6 +2222,21 @@ export function CircuitStudio({ exampleId }: { exampleId?: string | undefined })
       </Sheet>
 
       <OpenSheet open={openSheet} onOpenChange={setOpenSheet} onLoad={load} />
+      <NewDialog
+        open={newOpen}
+        onClose={() => setNewOpen(false)}
+        onCreate={(kind, newTab) => {
+          setNewOpen(false);
+          if (kind === "example") return setOpenSheet(true);
+          if (newTab) {
+            window.open(`/circuit-lab/studio?new=${kind}`, "_blank", "noopener");
+            return;
+          }
+          load(
+            kind === "starter" ? starterCircuit(t("Saketi mpya")) : emptyCircuit(t("Saketi mpya")),
+          );
+        }}
+      />
 
       {welcome ? (
         <div

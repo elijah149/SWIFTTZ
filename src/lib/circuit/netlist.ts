@@ -1,3 +1,4 @@
+import { structuralIssues } from "./checks";
 import { getPart, isSimulated, type PartDef } from "./parts";
 import { key, onSegment, pinPositions, type Circuit, type PartInstance, type Pt } from "./model";
 import { spiceNumber } from "./units";
@@ -12,6 +13,8 @@ export type Issue = {
   level: "error" | "warning" | "info";
   code: string;
   message: string;
+  /** How to fix it (shown under the message). */
+  hint?: string;
   partId?: string;
   at?: Pt;
 };
@@ -68,7 +71,7 @@ export function buildNetlist(circuit: Circuit): Netlist {
       issues.push({
         level: "error",
         code: "unknown-part",
-        message: `Kifaa "${inst.partId}" hakijulikani.`,
+        message: `Unknown part type "${inst.partId}" (file from a newer version?).`,
         partId: inst.id,
       });
       continue;
@@ -166,60 +169,22 @@ export function buildNetlist(circuit: Circuit): Netlist {
     issues.push({
       level: "error",
       code: "no-ground",
-      message: "Hakuna Ground. Weka alama ya Ground (0V) ili simulation ijue rejea ya voltage.",
+      message: "The circuit has no Ground (0 V reference).",
+      hint: "Add a Ground symbol from the library and connect it to the negative (−) side of your battery or supply.",
     });
-  }
-  for (const { inst, def, pts } of pinPoints) {
-    if (
-      def.model === "GND" ||
-      def.model === "RAIL" ||
-      def.model === "PROBE" ||
-      def.model === "none"
-    )
-      continue;
-    const open = pts.filter((p, i) => {
-      const n = pinNet[inst.id]![i]!;
-      const wired =
-        (pinsOnNet[n] ?? 0) > 1 ||
-        vertices.some((v) => v.x === p.x && v.y === p.y) ||
-        circuit.wires.some((w) =>
-          w.points.some((q, j) => j > 0 && onSegment(p, w.points[j - 1]!, q)),
-        );
-      return !wired;
-    });
-    if (!open.length) continue;
-    // Boards and ICs normally leave most pins unused: one quiet note instead of a warning per pin.
-    if (def.model === "MCU" || (pts.length > 5 && open.length < pts.length)) {
-      issues.push({
-        level: "info",
-        code: "open-pin",
-        message: `${inst.ref}: pini ${open.length} hazitumiki (${open
-          .slice(0, 4)
-          .map((p) => p.name)
-          .join(", ")}${open.length > 4 ? "…" : ""}).`,
-        partId: inst.id,
-      });
-      continue;
-    }
-    for (const p of open) {
-      issues.push({
-        level: "warning",
-        code: "open-pin",
-        message: `${inst.ref}: pini "${p.name}" haijaunganishwa.`,
-        partId: inst.id,
-        at: p,
-      });
-    }
   }
   if (simulated.length === 0 && circuit.parts.length > 0) {
     issues.push({
       level: "info",
       code: "nothing-to-simulate",
-      message: "Hakuna kifaa kinachoweza kusimuliwa bado.",
+      message: "None of these parts can be simulated yet (they are drawing/BOM-only).",
+      hint: "Add simulated parts such as batteries, resistors, LEDs or transistors.",
     });
   }
 
-  return { pinNet, pointNet, netCount, groundNet, netNames, pinsOnNet, issues };
+  const result: Netlist = { pinNet, pointNet, netCount, groundNet, netNames, pinsOnNet, issues };
+  issues.push(...structuralIssues(circuit, result));
+  return result;
 }
 
 /* ---------------------------- SPICE export ---------------------------- */

@@ -403,6 +403,14 @@ export const PartSymbol = memo(function PartSymbol({
             fillOpacity={k === "meterV" || k === "meterA" ? 0.1 : 0.05}
           />
           {inner}
+          {k === "meterV" || k === "meterA" ? (
+            <>
+              <circle cx={-40} cy={0} r={3} fill="#ef4444" stroke="none" />
+              <circle cx={40} cy={0} r={3} fill="#94a3b8" stroke="none" />
+              {T(-28, -11, "+", 11)}
+              {T(28, -11, "−", 11)}
+            </>
+          ) : null}
         </>
       );
       break;

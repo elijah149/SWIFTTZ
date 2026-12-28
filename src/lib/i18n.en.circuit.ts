@@ -625,4 +625,19 @@ export const dictCircuit: Record<string, string> = {
   "Weka vifaa": "Place parts",
   "makundi zaidi": "more categories",
   "vifaa tayari ndani ya Studio": "parts ready inside the Studio",
+  "Betri + Ground tayari": "Battery + Ground ready",
+  "Betri ya 9V imeshaunganishwa na Ground — ongeza vifaa vyako tu.":
+    "A 9V battery already wired to Ground — just add your parts.",
+  "Chagua jaribio kati ya 12 na ulibadilishe.": "Pick one of the 12 experiments and modify it.",
+  "Fungua kwenye tab mpya ya kivinjari": "Open in a new browser tab",
+  "Kazi mpya": "New work",
+  "Kazi ya sasa inabaki wazi kwenye tab hii.": "Your current work stays open in this tab.",
+  "Saketi ulizobadilisha huhifadhiwa zenyewe kwenye Miradi yangu.":
+    "Circuits you edit are saved automatically in My projects.",
+  "Kutoka kwenye mfano": "From an example",
+  "Saketi mpya tupu": "New blank circuit",
+  "Saketi tupu": "Blank circuit",
+  "Ubao safi kabisa — anza kutoka mwanzo.": "A completely clean board — start from scratch.",
+  "Vipimo vya muda wote": "Measurements over the whole run",
+  Mpya: "New",
 };

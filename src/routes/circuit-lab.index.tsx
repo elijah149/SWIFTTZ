@@ -5,6 +5,7 @@ import {
   Boxes,
   CheckCircle2,
   Download,
+  FilePlus2,
   FlaskConical,
   GraduationCap,
   Play,
@@ -260,12 +261,13 @@ function CircuitLabPage() {
                 <Play className="h-4 w-4 fill-current" /> {t("Anza bure sasa")}
                 <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
               </Link>
-              <a
-                href="#examples"
+              <Link
+                to="/circuit-lab/studio"
+                search={{ new: "blank" }}
                 className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.03] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
               >
-                {t("Angalia majaribio")}
-              </a>
+                <FilePlus2 className="h-4 w-4" /> {t("Saketi mpya tupu")}
+              </Link>
             </div>
             <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-400">
               {[t("Bure kabisa"), t("Hakuna kusakinisha"), t("Simu na kompyuta")].map((x) => (

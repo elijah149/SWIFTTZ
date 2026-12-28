@@ -22,6 +22,7 @@ import {
   type Wire,
 } from "@/lib/circuit/model";
 import type { PartResult } from "@/lib/circuit/solver";
+import type { Issue } from "@/lib/circuit/netlist";
 import type { FlowSegment } from "@/lib/circuit/flow";
 import { formatSI } from "@/lib/circuit/units";
 import { PartSymbol, SymbolDefs } from "./Symbol";
@@ -57,6 +58,8 @@ type Props = {
   onToggleSwitch: (partId: string) => void;
   /** Ask the studio to open properties (mobile long-press / double-click). */
   onInspect?: () => void;
+  /** problems to mark on the board (open pins, shorts…) */
+  issues?: Issue[];
 };
 
 type Drag =
@@ -768,6 +771,60 @@ export function CircuitCanvas(props: Props) {
           );
         })}
 
+        {/* problem markers */}
+        {(props.issues ?? [])
+          .filter((i) => i.level !== "info")
+          .map((i, idx) => {
+            const color = i.level === "error" ? "#f87171" : "#fbbf24";
+            if (i.at)
+              return (
+                <g key={`iss${idx}`} style={{ pointerEvents: "none" }}>
+                  <circle
+                    cx={i.at.x}
+                    cy={i.at.y}
+                    r={9}
+                    fill="none"
+                    stroke={color}
+                    strokeWidth={2}
+                    opacity={0.5}
+                  >
+                    <animate
+                      attributeName="r"
+                      values="6;13;6"
+                      dur="1.6s"
+                      repeatCount="indefinite"
+                    />
+                    <animate
+                      attributeName="opacity"
+                      values="0.9;0.15;0.9"
+                      dur="1.6s"
+                      repeatCount="indefinite"
+                    />
+                  </circle>
+                  <circle cx={i.at.x} cy={i.at.y} r={4} fill={color} />
+                </g>
+              );
+            const inst = i.partId ? circuit.parts.find((p) => p.id === i.partId) : undefined;
+            if (!inst) return null;
+            const b = worldBounds(inst);
+            return (
+              <rect
+                key={`iss${idx}`}
+                x={b.x0 - 8}
+                y={b.y0 - 8}
+                width={b.x1 - b.x0 + 16}
+                height={b.y1 - b.y0 + 16}
+                rx={8}
+                fill={color}
+                fillOpacity={0.06}
+                stroke={color}
+                strokeWidth={1.5}
+                strokeDasharray="5 4"
+                style={{ pointerEvents: "none" }}
+              />
+            );
+          })}
+
         {/* net voltage tags */}
         {overlay?.tags.map((tg, i) => (
           <g
@@ -862,7 +919,7 @@ export function fitView(circuit: Circuit, w: number, h: number): View {
     }
   const pad = 40;
   const k = Math.min(
-    2,
+    1.4,
     Math.max(0.3, Math.min((w - pad * 2) / (x1 - x0 || 1), (h - pad * 2) / (y1 - y0 || 1))),
   );
   return { k, x: w / 2 - ((x0 + x1) / 2) * k, y: h / 2 - ((y0 + y1) / 2) * k };

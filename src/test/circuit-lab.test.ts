@@ -166,4 +166,63 @@ describe("Circuit Lab engine acceptance", () => {
     const res = simulate(s);
     expect(res.ok).toBe(false);
   });
+
+  it("explains wiring mistakes in plain English", () => {
+    // voltmeter dropped on the board but not wired
+    const c = exampleById("voltage-divider")!.build();
+    c.parts.push({
+      id: "vmx",
+      partId: "voltmeter",
+      ref: "VM9",
+      x: 800,
+      y: 800,
+      rot: 0,
+      params: {},
+    });
+    const iss = buildNetlist(c).issues;
+    const vm = iss.find((i) => i.partId === "vmx");
+    expect(vm?.message).toMatch(/VM9 \(voltmeter\) is not connected/);
+    expect(vm?.hint).toMatch(/ACROSS/);
+
+    // ammeter straight across the battery
+    const s = exampleById("led-series")!.build();
+    s.parts.push({ id: "amx", partId: "ammeter", ref: "AM9", x: 60, y: 200, rot: 1, params: {} });
+    s.wires.push({
+      id: "w1",
+      points: [
+        { x: 100, y: 160 },
+        { x: 60, y: 160 },
+      ],
+    });
+    s.wires.push({
+      id: "w2",
+      points: [
+        { x: 100, y: 240 },
+        { x: 60, y: 240 },
+      ],
+    });
+    const r = simulate(s);
+    expect(r.ok).toBe(false);
+    expect(r.issues.some((i) => i.code === "source-loop" && /in parallel/.test(i.message))).toBe(
+      true,
+    );
+
+    // a wire left hanging
+    const d = exampleById("led-series")!.build();
+    d.wires.push({
+      id: "dang",
+      points: [
+        { x: 700, y: 100 },
+        { x: 760, y: 100 },
+      ],
+    });
+    expect(buildNetlist(d).issues.some((i) => i.code === "dangling-wire")).toBe(true);
+  });
+
+  it("warns when an LED has no current-limiting resistor", () => {
+    const c = exampleById("led-series")!.build();
+    byRef(c, "R1").params["r"] = 10;
+    const r = simulate(c);
+    expect(r.ok && r.issues.some((i) => i.code === "led-overcurrent")).toBe(true);
+  });
 });
