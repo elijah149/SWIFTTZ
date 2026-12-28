@@ -6,6 +6,7 @@
  * "none" are drawn and counted in the BOM but do not take part in the analog
  * simulation (their pins are high-impedance) — the UI says so.
  */
+import { LED_COLORS, buildCatalog } from "./catalog";
 
 export type SymbolKind =
   | "res"
@@ -114,6 +115,8 @@ export type PartDef = {
   params: ParamDef[];
   defaults: Record<string, number | string | boolean>;
   description: string;
+  /** English description (catalogue parts); falls back to the i18n dictionary. */
+  en?: string;
   package?: string;
   keywords?: string;
   /** Text shown on the symbol (value or part number). */
@@ -295,6 +298,13 @@ const P = {
     min: 0,
     max: 100,
     live: true,
+  } as ParamDef,
+  posA: { key: "pos", label: "Position A", type: "bool", live: true } as ParamDef,
+  color: {
+    key: "color",
+    label: "Rangi ya LED",
+    type: "select",
+    options: LED_COLORS.map((c) => ({ value: c.hex, label: c.name })),
   } as ParamDef,
   power: { key: "power", label: "Rated power", unit: "W", type: "number", min: 0.01 } as ParamDef,
   ic: { key: "ic", label: "Initial voltage", unit: "V", type: "number" } as ParamDef,
@@ -1059,10 +1069,11 @@ for (const [id, name] of [
 /* ================================= LEDS ================================ */
 
 const led = (id: string, name: string, vf: number, color: string, desc: string) =>
-  two(id, name, "leds", "led", "D", "D", { vf, color }, [P.vf], desc, {
+  two(id, name, "leds", "led", "D", "D", { vf, color }, [P.vf, P.color], desc, {
     pins: POLAR("A", "K"),
     package: "5mm",
-    label: () => name.replace("LED ", ""),
+    label: (p) =>
+      LED_COLORS.find((c) => c.hex === p["color"])?.name.split(" ")[0] ?? name.replace("LED ", ""),
     keywords: `led light taa ${color}`,
   });
 led("led-red", "LED Red", 1.9, "#ef4444", "LED nyekundu 5mm, ~20mA kiwango cha juu.");
@@ -2818,10 +2829,29 @@ conn("usb-c", "USB-C breakout", ["VBUS", "CC1", "CC2", "GND"], "USB-C ya kupokea
 conn("jst-ph2", "JST-PH 2-pin", ["+", "-"], "Kiunganishi cha betri za LiPo ndogo.");
 conn("test-point", "Test point", ["TP"], "Sehemu ya kupima kwa probe.");
 
+/* -------------------------- extended catalogue -------------------------- */
+
+const seenIds = new Set(parts.map((p) => p.id));
+buildCatalog({
+  add: (p) => {
+    seenIds.add(p.id);
+    add(p);
+  },
+  has: (id) => seenIds.has(id),
+  P,
+  boxPins,
+});
+
 /* ------------------------------ exports -------------------------------- */
 
 export const PARTS: readonly PartDef[] = parts;
 const BY_ID = new Map(parts.map((p) => [p.id, p]));
+const HAY = new Map(
+  parts.map((p) => [
+    p.id,
+    `${p.name} ${p.id} ${p.keywords ?? ""} ${p.description} ${p.en ?? ""} ${p.package ?? ""}`.toLowerCase(),
+  ]),
+);
 
 export function getPart(id: string): PartDef | undefined {
   return BY_ID.get(id);
@@ -2840,9 +2870,26 @@ export function searchParts(query: string): PartDef[] {
   const q = query.trim().toLowerCase();
   if (!q) return [...parts];
   const words = q.split(/\s+/);
-  return parts.filter((p) => {
-    const hay =
-      `${p.name} ${p.id} ${p.keywords ?? ""} ${p.description} ${p.package ?? ""}`.toLowerCase();
-    return words.every((w) => hay.includes(w));
-  });
+  const scored: { p: PartDef; s: number }[] = [];
+  for (const p of parts) {
+    const hay = HAY.get(p.id)!;
+    if (!words.every((w) => hay.includes(w))) continue;
+    // exact id / name hits first, then name prefix, then everything else
+    const name = p.name.toLowerCase();
+    const s =
+      p.id === q || name === q
+        ? 0
+        : name.startsWith(q) || p.id.startsWith(q)
+          ? 1
+          : name.includes(q)
+            ? 2
+            : 3;
+    scored.push({ p, s });
+  }
+  return scored.sort((a, b) => a.s - b.s).map((x) => x.p);
+}
+
+/** English or Swahili description for the current UI language. */
+export function partDescription(p: PartDef, language: string) {
+  return language === "en" && p.en ? p.en : p.description;
 }

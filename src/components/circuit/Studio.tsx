@@ -38,6 +38,7 @@ import {
   CheckCircle2,
   Lightbulb,
   XCircle,
+  Box,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -45,6 +46,7 @@ import {
   PARTS,
   getPart,
   isSimulated,
+  partDescription,
   searchParts,
   type CategoryId,
   type PartDef,
@@ -63,6 +65,9 @@ import { buildNetlist, toSpice } from "@/lib/circuit/netlist";
 import { wireFlows } from "@/lib/circuit/flow";
 import { buildBom, bomCsv } from "@/lib/circuit/bom";
 import { EXAMPLES, exampleById, starterCircuit } from "@/lib/circuit/examples";
+import { LED_COLORS } from "@/lib/circuit/catalog";
+import { has3D } from "@/lib/circuit/model3d";
+import { Part3DView } from "./Part3D";
 import {
   autosave,
   deleteProject,
@@ -172,6 +177,8 @@ function LibraryPanel({
   const { t, language } = useI18n();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<CategoryId | "all">("all");
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  useEffect(() => setOpen(new Set()), [q, cat]);
   const list = useMemo(() => {
     const found = searchParts(q);
     return cat === "all" ? found : found.filter((p) => p.category === cat);
@@ -237,41 +244,66 @@ function LibraryPanel({
               {label} <span className="text-slate-600">· {parts.length}</span>
             </p>
             <div className="grid grid-cols-3 gap-1.5">
-              {parts.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  draggable
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData("application/x-swift-part", p.id);
-                    e.dataTransfer.effectAllowed = "copy";
-                  }}
-                  onClick={() => onPick(p.id)}
-                  title={`${t(p.name)}\n${t(p.description)}`}
-                  className={cn(
-                    "group flex flex-col items-center gap-1 rounded-lg border border-white/5 bg-white/[0.03] p-1.5 text-center transition hover:border-emerald-400/50 hover:bg-emerald-400/10",
-                    activeId === p.id && "border-emerald-400 bg-emerald-400/15",
-                  )}
-                >
-                  <span
+              {parts
+                .slice(0, open.has(sectionKey) ? parts.length : q.trim() || cat !== "all" ? 30 : 9)
+                .map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData("application/x-swift-part", p.id);
+                      e.dataTransfer.effectAllowed = "copy";
+                    }}
+                    onClick={() => onPick(p.id)}
+                    title={`${t(p.name)}\n${p.en ? partDescription(p, language) : t(p.description)}`}
                     className={cn(
-                      "flex h-11 w-full items-center justify-center",
-                      isSimulated(p) ? "text-slate-100" : "text-sky-200/80",
+                      "group relative flex flex-col items-center gap-1 rounded-lg border border-white/5 bg-white/[0.03] p-1.5 text-center transition hover:border-emerald-400/50 hover:bg-emerald-400/10",
+                      activeId === p.id && "border-emerald-400 bg-emerald-400/15",
                     )}
                   >
-                    <PartThumb def={p} size={44} />
-                  </span>
-                  <span className="line-clamp-2 text-[10px] leading-tight text-slate-300 group-hover:text-white">
-                    {t(p.name)}
-                  </span>
-                  {!isSimulated(p) ? (
-                    <span className="text-[8px] uppercase tracking-wide text-sky-300/70">
-                      {t("Mchoro")}
+                    <span
+                      className={cn(
+                        "flex h-11 w-full items-center justify-center",
+                        isSimulated(p) ? "text-slate-100" : "text-sky-200/80",
+                      )}
+                    >
+                      <PartThumb def={p} size={44} />
                     </span>
-                  ) : null}
-                </button>
-              ))}
+                    <span className="line-clamp-2 text-[10px] leading-tight text-slate-300 group-hover:text-white">
+                      {t(p.name)}
+                    </span>
+                    {has3D(p) ? (
+                      <span className="absolute right-1 top-1 rounded bg-emerald-400/15 px-1 text-[8px] font-bold text-emerald-300">
+                        3D
+                      </span>
+                    ) : null}
+                    {!isSimulated(p) ? (
+                      <span className="text-[8px] uppercase tracking-wide text-sky-300/70">
+                        {t("Mchoro")}
+                      </span>
+                    ) : null}
+                  </button>
+                ))}
             </div>
+            {parts.length > (q.trim() || cat !== "all" ? 30 : 9) ? (
+              <button
+                type="button"
+                onClick={() =>
+                  setOpen((o) => {
+                    const n = new Set(o);
+                    if (n.has(sectionKey)) n.delete(sectionKey);
+                    else n.add(sectionKey);
+                    return n;
+                  })
+                }
+                className="mt-1.5 w-full rounded-lg border border-white/5 py-1.5 text-[11px] font-medium text-emerald-300 hover:bg-white/5"
+              >
+                {open.has(sectionKey)
+                  ? t("Onyesha machache")
+                  : `${t("Onyesha zote")} (${parts.length})`}
+              </button>
+            ) : null}
           </section>
         ))}
         {!list.length ? (
@@ -354,6 +386,94 @@ function Stat({
   );
 }
 
+function Part3DCard({
+  def,
+  params,
+  lit,
+}: {
+  def: PartDef;
+  params: Record<string, ParamValue>;
+  lit: boolean;
+}) {
+  const { t } = useI18n();
+  const [on, setOn] = useState(false);
+  const [big, setBig] = useState(false);
+  const isLed = def.kind === "led" || def.kind === "lamp";
+  const glowing = lit || on;
+  return (
+    <div className="overflow-hidden rounded-xl border border-white/10 bg-black/20">
+      <div className="flex items-center justify-between border-b border-white/10 px-3 py-1.5">
+        <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+          <Box className="h-3.5 w-3.5" /> 3D
+        </span>
+        <div className="flex items-center gap-1">
+          {isLed ? (
+            <button
+              type="button"
+              onClick={() => setOn((o) => !o)}
+              className={cn(
+                "rounded-md px-2 py-0.5 text-[11px] font-medium",
+                glowing ? "bg-amber-400/20 text-amber-200" : "text-slate-400 hover:bg-white/5",
+              )}
+            >
+              {glowing ? t("Inawaka") : t("Washa")}
+            </button>
+          ) : null}
+          <IconBtn label={t("Kuza 3D")} onClick={() => setBig(true)} className="h-7 w-7">
+            <Maximize className="h-3.5 w-3.5" />
+          </IconBtn>
+        </div>
+      </div>
+      <Part3DView def={def} params={params} lit={glowing} className="relative h-44 w-full" />
+      <p className="px-3 pb-2 text-center text-[10px] text-slate-500">{t("Buruta kuzungusha")}</p>
+      {big ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => setBig(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={def.name}
+        >
+          <div
+            className="w-full max-w-3xl overflow-hidden rounded-2xl border border-white/10 bg-[#0a1c23] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3">
+              <div>
+                <p className="font-display text-lg font-semibold text-white">{t(def.name)}</p>
+                <p className="text-xs text-slate-400">{def.package}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                {isLed ? (
+                  <button
+                    type="button"
+                    onClick={() => setOn((o) => !o)}
+                    className="rounded-lg bg-white/10 px-3 py-1.5 text-sm text-white hover:bg-white/15"
+                  >
+                    {glowing ? t("Zima") : t("Washa")}
+                  </button>
+                ) : null}
+                <IconBtn label={t("Funga")} onClick={() => setBig(false)}>
+                  <XCircle className="h-4 w-4" />
+                </IconBtn>
+              </div>
+            </div>
+            <Part3DView
+              def={def}
+              params={params}
+              lit={glowing}
+              className="relative h-[60vh] w-full"
+            />
+            <p className="py-2 text-center text-xs text-slate-500">
+              {t("Buruta kuzungusha · gurudumu la kipanya kukuza")}
+            </p>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function Inspector({
   circuit,
   selection,
@@ -378,7 +498,7 @@ function Inspector({
   onDelete: () => void;
   onCircuit: (c: Circuit) => void;
 }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const inst =
     selection.parts.length === 1
       ? circuit.parts.find((p) => p.id === selection.parts[0])
@@ -521,7 +641,9 @@ function Inspector({
         </span>
         <div className="min-w-0">
           <p className="font-display text-sm font-semibold text-white">{t(def.name)}</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-slate-400">{t(def.description)}</p>
+          <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
+            {def.en ? partDescription(def, language) : t(def.description)}
+          </p>
           <div className="mt-1.5 flex flex-wrap gap-1">
             {isSimulated(def) ? (
               <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-300">
@@ -540,6 +662,14 @@ function Inspector({
           </div>
         </div>
       </div>
+
+      {has3D(def) ? (
+        <Part3DCard
+          def={def}
+          params={{ ...def.defaults, ...inst.params }}
+          lit={Boolean(result?.glow && result.glow > 0.05)}
+        />
+      ) : null}
 
       <div className="flex gap-1">
         <IconBtn label={t("Zungusha (R)")} onClick={onRotate}>
@@ -582,6 +712,35 @@ function Inspector({
                 onCheckedChange={(c) => onParam(inst.id, p.key, c, p.live)}
               />
             </label>
+          );
+        if (p.key === "color" && p.options)
+          return (
+            <div key={p.key} className="space-y-1.5">
+              <span className="text-xs text-slate-400">
+                {t(p.label)}:{" "}
+                <span className="text-slate-200">
+                  {p.options.find((o) => o.value === v)?.label ?? String(v)}
+                </span>
+              </span>
+              <div className="grid grid-cols-8 gap-1.5">
+                {p.options.map((o) => (
+                  <button
+                    key={o.value}
+                    type="button"
+                    title={o.label}
+                    aria-label={o.label}
+                    onClick={() => onParam(inst.id, p.key, o.value, true)}
+                    className={cn(
+                      "h-7 rounded-md border-2 transition hover:scale-110",
+                      v === o.value
+                        ? "border-white shadow-[0_0_10px_currentColor]"
+                        : "border-white/10",
+                    )}
+                    style={{ background: o.value, color: o.value }}
+                  />
+                ))}
+              </div>
+            </div>
           );
         if (p.type === "select")
           return (
@@ -1484,7 +1643,19 @@ export function CircuitStudio({
       const next = {
         ...circuit,
         parts: circuit.parts.map((p) =>
-          p.id === id ? { ...p, params: { ...p.params, [k]: v } } : p,
+          p.id === id
+            ? {
+                ...p,
+                params: {
+                  ...p.params,
+                  [k]: v,
+                  // a new LED colour also brings that colour's forward voltage
+                  ...(k === "color"
+                    ? { vf: LED_COLORS.find((c) => c.hex === v)?.vf ?? p.params["vf"] ?? 2 }
+                    : {}),
+                },
+              }
+            : p,
         ),
       };
       change(next, !live || !running);

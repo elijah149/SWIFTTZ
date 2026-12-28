@@ -7,7 +7,7 @@
  */
 import { getPart, type PartDef } from "./parts";
 import { resultIssues } from "./checks";
-import { buildNetlist, diodeIs, type Issue, type Netlist } from "./netlist";
+import { buildNetlist, diodeIs, diodeN, type Issue, type Netlist } from "./netlist";
 import type { Analysis, Circuit, PartInstance } from "./model";
 
 const VT = 0.025852; // thermal voltage at 27 °C
@@ -82,7 +82,7 @@ class Stamper {
 
 /** exp() that grows linearly past x=40 so Newton never overflows. */
 function limexp(x: number) {
-  if (x > 40) return Math.exp(40) * (1 + x - 40);
+  if (x > 50) return Math.exp(50) * (1 + x - 50);
   if (x < -80) return Math.exp(-80);
   return Math.exp(x);
 }
@@ -441,7 +441,7 @@ function build(circuit: Circuit, net: Netlist): Built {
       }
       case "D": {
         const vf = param(inst, def, "vf") || 0.7;
-        const nId = def.kind === "led" ? 2 : 1.8;
+        const nId = diodeN(vf, def.kind === "led");
         const is = diodeIs(vf, nId);
         const bv = Number(inst.params["bv"] ?? def.defaults["bv"] ?? 0);
         const f = (v: number[]) => {

@@ -5,6 +5,8 @@ import { simulate, type OpResult, type TranResult } from "@/lib/circuit/solver";
 import { buildNetlist, toSpice } from "@/lib/circuit/netlist";
 import { wireFlows } from "@/lib/circuit/flow";
 import { formatSI, parseSI } from "@/lib/circuit/units";
+import { LED_COLORS } from "@/lib/circuit/catalog";
+import { buildModel3D, has3D, resistorBands } from "@/lib/circuit/model3d";
 import type { Circuit } from "@/lib/circuit/model";
 
 const op = (c: Circuit) => {
@@ -224,5 +226,42 @@ describe("Circuit Lab engine acceptance", () => {
     byRef(c, "R1").params["r"] = 10;
     const r = simulate(c);
     expect(r.ok && r.issues.some((i) => i.code === "led-overcurrent")).toBe(true);
+  });
+
+  it("has the extended catalogue: 2,500+ parts, every LED colour, searchable", () => {
+    expect(PARTS.length).toBeGreaterThanOrEqual(2500);
+    expect(LED_COLORS.length).toBeGreaterThanOrEqual(24);
+    for (const c of LED_COLORS) expect(getPart(`led-5mm-${c.id}`), c.id).toBeTruthy();
+    expect(searchParts("4k7 0805")[0]?.id).toBe("r-4k7-0805");
+    expect(searchParts("irf3205")[0]?.id).toBe("irf3205");
+    expect(searchParts("74hc595").length).toBeGreaterThan(0);
+  });
+
+  it("builds clean 3D models", () => {
+    let withModel = 0;
+    for (const p of PARTS) {
+      const m = buildModel3D(p, p.defaults, true);
+      if (!m) continue;
+      withModel++;
+      const bad = m.polys.some((poly) => poly.v.some((v) => v.some((x) => !Number.isFinite(x))));
+      if (bad) throw new Error(`non-finite 3D geometry: ${p.id}`);
+    }
+    expect(withModel).toBeGreaterThan(2000);
+    expect(has3D(getPart("arduino-uno")!)).toBe(true);
+    // 4.7 kΩ = yellow, violet, red, gold
+    expect(resistorBands(4700)).toEqual(["#facc15", "#7c3aed", "#dc2626", "#d4a017"]);
+  }, 60000);
+
+  it("lights blue, white and UV LEDs correctly (high forward voltage)", () => {
+    for (const color of ["#3b82f6", "#f8fafc", "#6d28d9"]) {
+      const c = exampleById("led-series")!.build();
+      const d = byRef(c, "D1");
+      d.params["color"] = color;
+      d.params["vf"] = LED_COLORS.find((x) => x.hex === color)!.vf;
+      const led = op(c).parts[d.id]!;
+      expect(led.i, color).toBeGreaterThan(0.009);
+      expect(led.v, color).toBeGreaterThan(2.8);
+      expect(led.v, color).toBeLessThan(3.9);
+    }
   });
 });

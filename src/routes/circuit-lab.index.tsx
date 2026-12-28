@@ -22,6 +22,8 @@ import { CircuitPreview } from "@/components/circuit/CircuitPreview";
 import { Reveal } from "@/components/site/Reveal";
 import { tStatic, useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { Part3DView } from "@/components/circuit/Part3D";
+import { LED_COLORS } from "@/lib/circuit/catalog";
 
 export const Route = createFileRoute("/circuit-lab/")({
   head: () => ({
@@ -169,6 +171,121 @@ function ScopeMock() {
       <polyline points={ac.join(" ")} fill="none" stroke="#22d3ee" strokeWidth={2} opacity={0.85} />
       <polyline points={dc.join(" ")} fill="none" stroke="#facc15" strokeWidth={2.4} />
     </svg>
+  );
+}
+
+const SHOWCASE_3D: [string, string][] = [
+  ["led-5mm-red", "LED"],
+  ["r-4k7", "Resistor"],
+  ["c-el-470u-25v", "Capacitor"],
+  ["bc547", "Transistor"],
+  ["irf540n", "MOSFET"],
+  ["lm358", "IC (DIP-8)"],
+  ["arduino-uno", "Arduino UNO"],
+  ["battery-9v", "Betri 9V"],
+];
+
+function Showcase3D() {
+  const { t } = useI18n();
+  const [id, setId] = useState(SHOWCASE_3D[0]![0]);
+  const [color, setColor] = useState(LED_COLORS[0]!.hex);
+  const [lit, setLit] = useState(true);
+  const def = getPart(id);
+  if (!def) return null;
+  const isLed = def.kind === "led";
+  const params = { ...def.defaults, ...(isLed ? { color } : {}) };
+  return (
+    <section className="container mx-auto px-4 py-16 md:py-20">
+      <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wider text-primary">
+            {t("Vifaa halisi kwa 3D")}
+          </p>
+          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            {PARTS.length.toLocaleString()} {t("vifaa — vingi vina mwonekano wa 3D")}
+          </h2>
+          <p className="mt-3 text-muted-foreground">
+            {t(
+              "Zungusha kifaa uone umbo lake halisi: rangi za resistor zinaendana na thamani yake, na LED zinawaka kwa rangi zote.",
+            )}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {SHOWCASE_3D.map(([pid, label]) => (
+              <button
+                key={pid}
+                type="button"
+                onClick={() => setId(pid)}
+                className={cn(
+                  "rounded-full border px-3.5 py-1.5 text-sm font-medium transition",
+                  id === pid
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card hover:border-primary/50",
+                )}
+              >
+                {t(label)}
+              </button>
+            ))}
+          </div>
+          {isLed ? (
+            <div className="mt-5">
+              <p className="mb-2 text-sm font-medium">
+                {t("Rangi za LED")} ·{" "}
+                <span className="text-muted-foreground">
+                  {LED_COLORS.find((c) => c.hex === color)?.name}
+                </span>
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {LED_COLORS.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    title={c.name}
+                    aria-label={c.name}
+                    onClick={() => setColor(c.hex)}
+                    className={cn(
+                      "h-7 w-7 rounded-full border-2 transition hover:scale-110",
+                      color === c.hex ? "border-foreground" : "border-transparent",
+                    )}
+                    style={{ background: c.hex }}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setLit((l) => !l)}
+                className="mt-3 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium hover:border-primary/50"
+              >
+                {lit ? t("Zima LED") : t("Washa LED")}
+              </button>
+            </div>
+          ) : null}
+        </div>
+        <div className="relative">
+          <div className="absolute -inset-6 rounded-[2.5rem] bg-emerald-500/10 blur-3xl" />
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
+            <Part3DView
+              def={def}
+              params={params}
+              lit={isLed && lit}
+              className="relative h-[22rem] w-full sm:h-[26rem]"
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/60 to-transparent p-4 text-white">
+              <div>
+                <p className="font-display font-semibold">
+                  {isLed
+                    ? `LED 5mm ${LED_COLORS.find((c) => c.hex === color)?.name ?? ""}`
+                    : t(def.name)}
+                </p>
+                <p className="text-xs text-slate-300">{def.package}</p>
+              </div>
+              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px]">
+                {t("Buruta kuzungusha")}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -437,6 +554,8 @@ function CircuitLabPage() {
           ) : null}
         </div>
       </section>
+
+      <Showcase3D />
 
       {/* inside the studio */}
       <section className="overflow-hidden bg-[#061a20] py-16 text-white md:py-20">

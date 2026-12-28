@@ -254,7 +254,7 @@ export function toSpice(circuit: Circuit, net = buildNetlist(circuit)): string {
         const model = `D_${def.id.replace(/[^a-z0-9]/gi, "_").toUpperCase()}`;
         lines.push(`D${ref} ${n(inst, 0)} ${n(inst, 1)} ${model}`);
         models.add(
-          `.model ${model} D(IS=${diodeIs(Number(p["vf"]), 1.8).toExponential(2)} N=1.8${p["bv"] ? ` BV=${p["bv"]}` : ""})`,
+          `.model ${model} D(IS=${diodeIs(Number(p["vf"]), diodeN(Number(p["vf"]), def.kind === "led")).toExponential(2)} N=${diodeN(Number(p["vf"]), def.kind === "led").toFixed(2)}${p["bv"] ? ` BV=${p["bv"]}` : ""})`,
         );
         break;
       }
@@ -327,6 +327,15 @@ export function toSpice(circuit: Circuit, net = buildNetlist(circuit)): string {
 }
 
 /** Saturation current that gives forward voltage vf at 10 mA. */
+/**
+ * Emission coefficient for a diode/LED with forward voltage vf at 10 mA.
+ * Blue, white and UV LEDs (vf ≈ 3–3.6 V) need a larger n so that the
+ * exponential stays in a numerically sane range — and real ones behave so.
+ */
+export function diodeN(vf: number, led: boolean) {
+  return Math.max(led ? 2 : 1.8, vf / (30 * 0.025852));
+}
+
 export function diodeIs(vf: number, n: number) {
   const vt = 0.025852;
   return 0.01 / Math.expm1(vf / (n * vt));
