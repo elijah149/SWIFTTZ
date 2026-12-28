@@ -311,7 +311,7 @@ function CircuitLabPage() {
     },
     {
       icon: Play,
-      title: t("Endesha"),
+      title: t("Endesha saketi"),
       body: t("Bonyeza Endesha: LED zinawaka, current inatembea na vipimo vinaonekana."),
     },
   ];

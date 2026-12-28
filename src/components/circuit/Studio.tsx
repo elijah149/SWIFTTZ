@@ -273,11 +273,7 @@ function LibraryPanel({
                     <span className="line-clamp-2 text-[10px] leading-tight text-slate-300 group-hover:text-white">
                       {t(p.name)}
                     </span>
-                    {has3D(p) ? (
-                      <span className="absolute right-1 top-1 rounded bg-emerald-400/15 px-1 text-[8px] font-bold text-emerald-300">
-                        3D
-                      </span>
-                    ) : null}
+
                     {!isSimulated(p) ? (
                       <span className="text-[8px] uppercase tracking-wide text-sky-300/70">
                         {t("Mchoro")}
@@ -2029,7 +2025,7 @@ export function CircuitStudio({
           <button
             type="button"
             onClick={running ? stop : start}
-            aria-label={running ? t("Simamisha") : t("Endesha")}
+            aria-label={running ? t("Simamisha") : t("Endesha saketi")}
             className={cn(
               "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold shadow-lg transition sm:px-4",
               running
@@ -2042,7 +2038,9 @@ export function CircuitStudio({
             ) : (
               <Play className="h-4 w-4 fill-current" />
             )}
-            <span className="hidden sm:inline">{running ? t("Simamisha") : t("Endesha")}</span>
+            <span className="hidden sm:inline">
+              {running ? t("Simamisha") : t("Endesha saketi")}
+            </span>
           </button>
         </div>
       </header>
@@ -2118,9 +2116,9 @@ export function CircuitStudio({
               issues={boardIssues}
             />
 
-            {circuit.parts.length === 0 && !welcome ? (
+            {circuit.parts.length === 0 && !welcome && tool.type !== "place" ? (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
-                <div className="pointer-events-auto max-w-sm rounded-2xl border border-dashed border-emerald-400/30 bg-[#0a1c23]/85 p-6 text-center shadow-2xl backdrop-blur">
+                <div className="max-w-sm rounded-2xl border border-dashed border-emerald-400/30 bg-[#0a1c23]/85 p-6 text-center shadow-2xl backdrop-blur">
                   <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300">
                     <Boxes className="h-6 w-6" />
                   </span>
@@ -2132,7 +2130,7 @@ export function CircuitStudio({
                       "Chagua kifaa kwenye maktaba kisha bofya ubaoni kukiweka — au anza na jaribio la mfano.",
                     )}
                   </p>
-                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <div className="pointer-events-auto mt-4 flex flex-wrap justify-center gap-2">
                     <button
                       type="button"
                       onClick={() => setMobilePanel("library")}

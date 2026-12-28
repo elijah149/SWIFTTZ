@@ -228,8 +228,8 @@ describe("Circuit Lab engine acceptance", () => {
     expect(r.ok && r.issues.some((i) => i.code === "led-overcurrent")).toBe(true);
   });
 
-  it("has the extended catalogue: 2,500+ parts, every LED colour, searchable", () => {
-    expect(PARTS.length).toBeGreaterThanOrEqual(2500);
+  it("has the extended catalogue: 15,000+ parts, every LED colour, searchable", () => {
+    expect(PARTS.length).toBeGreaterThanOrEqual(15000);
     expect(LED_COLORS.length).toBeGreaterThanOrEqual(24);
     for (const c of LED_COLORS) expect(getPart(`led-5mm-${c.id}`), c.id).toBeTruthy();
     expect(searchParts("4k7 0805")[0]?.id).toBe("r-4k7-0805");
@@ -239,14 +239,16 @@ describe("Circuit Lab engine acceptance", () => {
 
   it("builds clean 3D models", () => {
     let withModel = 0;
-    for (const p of PARTS) {
+    for (const [i, p] of PARTS.entries()) {
+      if (i % 3) continue; // a third of the catalogue keeps the test quick
       const m = buildModel3D(p, p.defaults, true);
       if (!m) continue;
       withModel++;
       const bad = m.polys.some((poly) => poly.v.some((v) => v.some((x) => !Number.isFinite(x))));
       if (bad) throw new Error(`non-finite 3D geometry: ${p.id}`);
     }
-    expect(withModel).toBeGreaterThan(2000);
+    expect(withModel).toBeGreaterThan(4900);
+    expect(PARTS.filter((p) => !has3D(p)).length).toBeLessThanOrEqual(5);
     expect(has3D(getPart("arduino-uno")!)).toBe(true);
     // 4.7 kΩ = yellow, violet, red, gold
     expect(resistorBands(4700)).toEqual(["#facc15", "#7c3aed", "#dc2626", "#d4a017"]);

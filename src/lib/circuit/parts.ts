@@ -7,6 +7,7 @@
  * simulation (their pins are high-impedance) — the UI says so.
  */
 import { LED_COLORS, buildCatalog } from "./catalog";
+import { buildCatalogXL } from "./catalog-xl";
 
 export type SymbolKind =
   | "res"
@@ -2833,6 +2834,15 @@ conn("test-point", "Test point", ["TP"], "Sehemu ya kupima kwa probe.");
 
 const seenIds = new Set(parts.map((p) => p.id));
 buildCatalog({
+  add: (p) => {
+    seenIds.add(p.id);
+    add(p);
+  },
+  has: (id) => seenIds.has(id),
+  P,
+  boxPins,
+});
+buildCatalogXL({
   add: (p) => {
     seenIds.add(p.id);
     add(p);

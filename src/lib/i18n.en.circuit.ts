@@ -656,4 +656,5 @@ export const dictCircuit: Record<string, string> = {
   Zima: "Turn off",
   "Rangi ya LED": "LED colour",
   "Betri 9V": "9V battery",
+  "Endesha saketi": "Run",
 };

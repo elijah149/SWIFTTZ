@@ -459,7 +459,7 @@ export function buildModel3D(
 ): Model3D | null {
   const out: Poly[] = [];
   const pkg = (def.package ?? "").toLowerCase();
-  const smd = /smd|0805|0603|1206|mlcc/.test(pkg);
+  const smd = /smd|0201|0402|0603|0805|1206|1210|1812|2512|mlcc|chip/.test(pkg);
   let glow: Model3D["glow"];
 
   switch (def.kind) {
@@ -580,12 +580,37 @@ export function buildModel3D(
         if (lit) glow = { at: [0, 1.7, 0], color, r: 10 };
         break;
       }
-      if (/0805|smd/.test(pkg)) {
+      if (/3528|2835|3030|5730/.test(pkg)) {
+        box(out, [0, 0, 0], 5.6, 1.4, 3.5, "#f8fafc");
+        box(out, [0, 1.4, 0], 4.4, 0.06, 2.6, color, lit ? "glow" : "glass", 0.95);
+        if (lit) glow = { at: [0, 1.5, 0], color, r: 9 };
+        break;
+      }
+      if (/star/.test(pkg)) {
+        const hex: [number, number][] = Array.from({ length: 6 }, (_, i) => [
+          10 * Math.cos((i * Math.PI) / 3),
+          10 * Math.sin((i * Math.PI) / 3),
+        ]);
+        prism(out, "y", [0, 0.8, 0], hex, 1.6, "#cbd5e1", "metal");
+        cyl(out, "y", [0, 2.2, 0], 3.5, 1.2, "#f8fafc", "plastic", 22);
+        dome(out, [0, 2.8, 0], 2.8, color, lit ? "glow" : "glass", 0.85);
+        if (lit) glow = { at: [0, 4.5, 0], color, r: 22 };
+        break;
+      }
+      if (/0805|0603|1206|smd/.test(pkg)) {
         smdChip(out, 6, 2.4, 3.75, "#f8fafc", SILVER, color);
         if (lit) glow = { at: [0, 2.6, 0], color, r: 8 };
         break;
       }
-      const d = /10mm/.test(pkg) ? 10 : /8mm/.test(pkg) ? 8 : /3mm/.test(pkg) ? 3 : 5;
+      const d = /10mm/.test(pkg)
+        ? 10
+        : /8mm/.test(pkg)
+          ? 8
+          : /1\.8mm/.test(pkg)
+            ? 1.8
+            : /3mm/.test(pkg)
+              ? 3
+              : 5;
       glow = ledTht(out, d, color, lit, /straw/.test(pkg));
       break;
     }
@@ -649,7 +674,13 @@ export function buildModel3D(
       }
       const m = /(\d+)/.exec(pkg);
       const n = m ? Number(m[1]) : def.kind === "opamp" ? 8 : Math.max(8, def.pins.length);
-      if (/sot-23/.test(pkg)) sot23(out, n);
+      if (/sip/.test(pkg)) {
+        box(out, [0, 0.8, 0], n * 2.54, 5, 2.4, "#ca8a04");
+        cyl(out, "z", [-(n * 2.54) / 2 + 1.27, 4.5, 1.21], 0.5, 0.05, "#1f2937", "plastic", 10);
+        for (let i = 0; i < n; i++)
+          flatLeg(out, -((n - 1) * 2.54) / 2 + i * 2.54, 0.8, 0, 4, 0.5, 0.25);
+      } else if (/sot-23/.test(pkg)) sot23(out, n);
+      else if (/tssop/.test(pkg)) soic(out, n, 3, 0.65);
       else if (/soic|so-|tqfp|sc70|qfp/.test(pkg)) soic(out, n);
       else if (/to-220/.test(pkg)) to220(out, 5);
       else if (/to-92/.test(pkg)) to92(out);
@@ -750,7 +781,7 @@ export function buildModel3D(
       break;
     }
     case "pot":
-      if (/trim/.test(def.id + pkg)) {
+      if (/trim|3296|mt-/.test(def.id + pkg)) {
         box(out, [0, 0, 0], 9.5, 10, 4.8, "#1d4ed8");
         cyl(out, "y", [3, 10.4, 0], 1.3, 0.8, GOLD, "metal", 14);
         for (const x of [-2.54, 0, 2.54]) leg(out, x, 0, 0, 5, 0.25);
@@ -846,6 +877,94 @@ export function buildModel3D(
       cyl(out, "y", [0, 4, 0], 5, 8, SILVER, "metal", 22);
       dome(out, [0, 8, 0], 8, lit ? "#fde047" : "#f1f5f9", lit ? "glow" : "glass", 0.7);
       if (lit) glow = { at: [0, 12, 0], color: "#fde047", r: 30 };
+      break;
+    }
+    case "varistor":
+      cyl(
+        out,
+        "z",
+        [0, 6, 0],
+        Number(/(\d+)mm/.exec(pkg)?.[1] ?? 10) / 2,
+        3.5,
+        "#1d4ed8",
+        "plastic",
+        24,
+      );
+      leg(out, -2.5, 2, 0, 9);
+      leg(out, 2.5, 2, 0, 9);
+      break;
+    case "xfmr": {
+      const va = Number(/(\d+)va/.exec(pkg)?.[1] ?? 12);
+      const k = 1 + Math.log10(va) * 0.5;
+      box(out, [0, 0, 0], 40 * k, 34 * k, 22 * k, "#475569", "metal");
+      box(out, [0, 6 * k, 0], 26 * k, 22 * k, 26 * k, "#b45309");
+      box(out, [0, 34 * k, 0], 40 * k, 1, 22 * k, "#334155", "metal");
+      for (const x of [-14, -7, 7, 14])
+        cyl(out, "y", [x * k, -3, 0], 0.5, 6, "#cbd5e1", "metal", 8);
+      break;
+    }
+    case "speaker": {
+      const dia = Number(/(\d+)mm/.exec(pkg)?.[1] ?? 40);
+      const r = dia / 2;
+      prism(out, "y", [0, 1, 0], circle(r, 28), 2, "#1f2937", "metal");
+      cyl(out, "y", [0, 2.1, 0], r * 0.85, 0.2, "#111827", "plastic", 28);
+      dome(out, [0, 2.2, 0], r * 0.3, "#334155");
+      cyl(out, "y", [0, -r * 0.25, 0], r * 0.45, r * 0.5, SILVER, "metal", 24);
+      break;
+    }
+    case "gate1":
+    case "gate2":
+      dip(out, 14);
+      break;
+    case "vdc":
+    case "vac":
+    case "vpulse":
+    case "isrc": {
+      // bench instrument: power supply / signal generator
+      box(out, [0, 0, 0], 70, 40, 60, "#e2e8f0");
+      box(out, [0, 0, 30.05], 70, 40, 0.1, "#334155");
+      box(out, [-14, 22, 30.2], 30, 11, 0.3, "#052e16", "glass");
+      box(out, [-14, 25, 30.5], 24, 5, 0.1, def.kind === "vdc" ? "#4ade80" : "#22d3ee", "glow");
+      for (const [x, y] of [
+        [18, 26],
+        [28, 26],
+      ] as const)
+        cyl(out, "z", [x, y, 32], 4, 4, "#1f2937", "plastic", 18);
+      cyl(out, "z", [10, 8, 31], 2.2, 2, "#dc2626", "plastic", 14);
+      cyl(out, "z", [22, 8, 31], 2.2, 2, "#111827", "plastic", 14);
+      break;
+    }
+    case "meterV":
+    case "meterA": {
+      // handheld multimeter
+      prism(out, "z", [0, 40, 0], roundRect(42, 80, 6), 14, "#facc15");
+      box(out, [0, 54, 7.05], 32, 18, 0.3, "#94a3b8", "glass");
+      box(out, [0, 58, 7.3], 26, 9, 0.1, "#0f172a");
+      cyl(out, "z", [0, 30, 7.5], 10, 2, "#1f2937", "plastic", 24);
+      box(out, [0, 30, 8.6], 2, 15, 0.4, "#e5e7eb");
+      cyl(out, "z", [-12, 8, 7.2], 2.4, 1, "#dc2626", "plastic", 14);
+      cyl(out, "z", [12, 8, 7.2], 2.4, 1, "#111827", "plastic", 14);
+      break;
+    }
+    case "bridge": {
+      if (/kbpc/.test(pkg)) {
+        box(out, [0, 0, 0], 28.6, 10, 28.6, SILVER, "metal");
+        cyl(out, "y", [0, 10.02, 0], 2.6, 0.05, "#0f172a", "plastic", 16);
+        for (const [x, z] of [
+          [-8, -8],
+          [8, -8],
+          [-8, 8],
+          [8, 8],
+        ] as const)
+          box(out, [x, 10, z], 1.6, 6, 0.8, SILVER, "metal");
+        break;
+      }
+      const w = /gbu|kbl/.test(pkg) ? 20 : /kbp/.test(pkg) ? 14 : 8;
+      const h = /gbu|kbl/.test(pkg) ? 18 : /kbp/.test(pkg) ? 11 : 4;
+      const t = /gbu|kbl|kbp/.test(pkg) ? 3.6 : 6;
+      box(out, [0, 0, 0], w, h, t, "#18181b");
+      const pitch = w / 4.5;
+      for (let i = 0; i < 4; i++) flatLeg(out, (i - 1.5) * pitch, 0, 0, 8, 0.8, 0.5);
       break;
     }
     default:

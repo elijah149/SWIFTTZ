@@ -31,7 +31,8 @@ export type CatalogApi = {
     | "posA"
     | "closed"
     | "temp"
-    | "lux",
+    | "lux"
+    | "ratio",
     ParamDef
   >;
   boxPins: (
@@ -43,12 +44,12 @@ export type CatalogApi = {
 
 /* ------------------------------ helpers ------------------------------ */
 
-const E24 = [
+export const E24 = [
   1, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2, 2.2, 2.4, 2.7, 3, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8,
   7.5, 8.2, 9.1,
 ];
-const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
-const E6 = [1, 1.5, 2.2, 3.3, 4.7, 6.8];
+export const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
+export const E6 = [1, 1.5, 2.2, 3.3, 4.7, 6.8];
 
 /** 4700 → "4.7k", 4.7e-6 → "4.7µ" */
 export function sv(v: number) {
@@ -66,7 +67,7 @@ export function sv(v: number) {
   return `${Number((v / s).toPrecision(3))}${p}`;
 }
 /** id-safe value: 4700 → "4k7", 0.1e-6 → "100n", 1 → "1r0" */
-function vid(v: number) {
+export function vid(v: number) {
   const s = sv(v).replace("µ", "u");
   const m = /^([\d.]+)([a-zA-Z]*)$/.exec(s);
   if (!m) return s;
@@ -74,18 +75,18 @@ function vid(v: number) {
   const unit = pre || "r";
   return num!.includes(".") ? num!.replace(".", unit) : `${num}${unit}`;
 }
-const decades = (series: number[], from: number, to: number) => {
+export const decades = (series: number[], from: number, to: number) => {
   const out: number[] = [];
   for (let d = from; d <= to; d *= 10)
     for (const s of series) out.push(Number((s * d).toPrecision(3)));
   return out;
 };
 
-const TWO: PinDef[] = [
+export const TWO: PinDef[] = [
   { name: "1", x: -40, y: 0 },
   { name: "2", x: 40, y: 0 },
 ];
-const POLAR = (a: string, b: string): PinDef[] => [
+export const POLAR = (a: string, b: string): PinDef[] => [
   { name: a, x: -40, y: 0 },
   { name: b, x: 40, y: 0 },
 ];
@@ -112,8 +113,9 @@ const REG: PinDef[] = [
   { name: "OUT", x: 60, y: 0 },
 ];
 
-const fmtUnit = (key: string, unit: string) => (p: Record<string, number | string | boolean>) =>
-  typeof p[key] === "number" ? `${sv(p[key] as number)}${unit}` : "";
+export const fmtUnit =
+  (key: string, unit: string) => (p: Record<string, number | string | boolean>) =>
+    typeof p[key] === "number" ? `${sv(p[key] as number)}${unit}` : "";
 
 /* ------------------------------ LED colours ------------------------------ */
 
@@ -143,6 +145,169 @@ export const LED_COLORS: { id: string; name: string; sw: string; hex: string; vf
   { id: "uv395", name: "UV 395nm", sw: "ya UV 395nm", hex: "#7c3aed", vf: 3.3 },
   { id: "uv405", name: "UV 405nm", sw: "ya UV 405nm", hex: "#9333ea", vf: 3.2 },
 ];
+
+export const fn74: [string, string, number, string][] = [
+  ["00", "quad 2-input NAND", 14, "NAND gates nne"],
+  ["02", "quad 2-input NOR", 14, "NOR gates nne"],
+  ["04", "hex inverter", 14, "inverters sita"],
+  ["08", "quad 2-input AND", 14, "AND gates nne"],
+  ["10", "triple 3-input NAND", 14, "NAND tatu za input 3"],
+  ["11", "triple 3-input AND", 14, "AND tatu za input 3"],
+  ["14", "hex Schmitt inverter", 14, "Schmitt inverters sita"],
+  ["20", "dual 4-input NAND", 14, "NAND mbili za input 4"],
+  ["21", "dual 4-input AND", 14, "AND mbili za input 4"],
+  ["27", "triple 3-input NOR", 14, "NOR tatu za input 3"],
+  ["30", "8-input NAND", 14, "NAND ya input 8"],
+  ["32", "quad 2-input OR", 14, "OR gates nne"],
+  ["42", "BCD to decimal decoder", 16, "decoder ya BCD kwenda desimali"],
+  ["47", "BCD to 7-segment driver", 16, "driver ya 7-segment"],
+  ["73", "dual JK flip-flop", 14, "JK flip-flops mbili"],
+  ["74", "dual D flip-flop", 14, "D flip-flops mbili"],
+  ["75", "4-bit latch", 16, "latch ya bit 4"],
+  ["76", "dual JK flip-flop", 16, "JK flip-flops mbili"],
+  ["85", "4-bit magnitude comparator", 16, "comparator ya namba za bit 4"],
+  ["86", "quad XOR", 14, "XOR gates nne"],
+  ["90", "decade counter", 14, "counter ya kumi"],
+  ["93", "4-bit binary counter", 14, "counter ya binary ya bit 4"],
+  ["107", "dual JK flip-flop", 14, "JK flip-flops mbili"],
+  ["109", "dual JK flip-flop", 16, "JK flip-flops mbili"],
+  ["112", "dual JK flip-flop", 16, "JK flip-flops mbili"],
+  ["123", "dual monostable", 16, "monostable mbili"],
+  ["125", "quad tri-state buffer", 14, "buffers nne za tri-state"],
+  ["126", "quad tri-state buffer", 14, "buffers nne za tri-state"],
+  ["132", "quad Schmitt NAND", 14, "Schmitt NAND nne"],
+  ["138", "3-to-8 decoder", 16, "decoder ya 3 kwenda 8"],
+  ["139", "dual 2-to-4 decoder", 16, "decoders mbili za 2 kwenda 4"],
+  ["147", "10-to-4 priority encoder", 16, "priority encoder"],
+  ["148", "8-to-3 priority encoder", 16, "priority encoder ya 8 kwenda 3"],
+  ["151", "8-to-1 multiplexer", 16, "multiplexer ya 8 kwenda 1"],
+  ["153", "dual 4-to-1 multiplexer", 16, "multiplexers mbili za 4 kwenda 1"],
+  ["157", "quad 2-to-1 multiplexer", 16, "multiplexers nne"],
+  ["161", "4-bit sync counter", 16, "counter ya bit 4"],
+  ["163", "4-bit sync counter", 16, "counter ya bit 4 yenye reset"],
+  ["164", "8-bit SIPO shift register", 14, "shift register ya bit 8"],
+  ["165", "8-bit PISO shift register", 16, "shift register ya kusoma inputs 8"],
+  ["166", "8-bit PISO shift register", 16, "shift register ya bit 8"],
+  ["173", "4-bit D register", 16, "register ya bit 4"],
+  ["174", "hex D flip-flop", 16, "D flip-flops sita"],
+  ["175", "quad D flip-flop", 16, "D flip-flops nne"],
+  ["191", "4-bit up/down counter", 16, "counter ya juu/chini"],
+  ["193", "4-bit up/down counter", 16, "counter ya juu/chini"],
+  ["221", "dual monostable", 16, "monostable mbili"],
+  ["238", "3-to-8 decoder", 16, "decoder ya 3 kwenda 8"],
+  ["240", "octal inverting buffer", 20, "buffers nane zinazogeuza"],
+  ["241", "octal buffer", 20, "buffers nane"],
+  ["244", "octal buffer", 20, "buffers nane"],
+  ["245", "octal bus transceiver", 20, "transceiver ya bus ya bit 8"],
+  ["251", "8-to-1 mux tri-state", 16, "multiplexer ya 8 kwenda 1"],
+  ["253", "dual 4-to-1 mux", 16, "multiplexers mbili"],
+  ["257", "quad 2-to-1 mux", 16, "multiplexers nne"],
+  ["259", "8-bit addressable latch", 16, "latch ya bit 8"],
+  ["273", "octal D flip-flop", 20, "D flip-flops nane"],
+  ["280", "9-bit parity generator", 14, "kizalishaji cha parity"],
+  ["283", "4-bit binary adder", 16, "adder ya bit 4"],
+  ["299", "8-bit universal shift register", 20, "shift register ya bit 8"],
+  ["365", "hex tri-state buffer", 16, "buffers sita"],
+  ["367", "hex tri-state buffer", 16, "buffers sita"],
+  ["373", "octal transparent latch", 20, "latch nane"],
+  ["374", "octal D flip-flop", 20, "D flip-flops nane"],
+  ["377", "octal D flip-flop", 20, "D flip-flops nane zenye enable"],
+  ["390", "dual decade counter", 16, "counters mbili za kumi"],
+  ["393", "dual 4-bit counter", 14, "counters mbili za bit 4"],
+  ["540", "octal inverting buffer", 20, "buffers nane"],
+  ["541", "octal buffer", 20, "buffers nane"],
+  ["573", "octal transparent latch", 20, "latch nane"],
+  ["574", "octal D flip-flop", 20, "D flip-flops nane"],
+  ["590", "8-bit counter with register", 16, "counter ya bit 8"],
+  ["595", "8-bit shift register latched", 16, "shift register ya outputs 8"],
+  ["597", "8-bit shift register", 16, "shift register ya inputs 8"],
+  ["4017", "decade counter 10 outputs", 16, "counter ya outputs 10"],
+  ["4020", "14-stage binary counter", 16, "counter ya stages 14"],
+  ["4040", "12-stage binary counter", 16, "counter ya stages 12"],
+  ["4046", "phase-locked loop", 16, "PLL"],
+  ["4051", "8-channel analog mux", 16, "analog multiplexer ya channel 8"],
+  ["4052", "dual 4-channel analog mux", 16, "analog multiplexer mbili"],
+  ["4053", "triple 2-channel analog switch", 16, "analog switches tatu"],
+  ["4060", "14-stage counter + oscillator", 16, "counter yenye oscillator"],
+  ["4066", "quad analog switch", 14, "analog switches nne"],
+  ["4511", "BCD to 7-seg latch driver", 16, "driver ya 7-segment"],
+  ["4514", "4-to-16 decoder latched", 24, "decoder ya 4 kwenda 16"],
+  ["7266", "quad XNOR", 14, "XNOR gates nne"],
+];
+
+export const cd4: [string, string, number, string][] = [
+  ["4000", "dual 3-input NOR + inverter", 14, "NOR mbili na inverter"],
+  ["4001", "quad 2-input NOR", 14, "NOR gates nne"],
+  ["4002", "dual 4-input NOR", 14, "NOR mbili za input 4"],
+  ["4007", "dual pair + inverter", 14, "jozi za MOSFET na inverter"],
+  ["4008", "4-bit full adder", 16, "full adder ya bit 4"],
+  ["4009", "hex inverting buffer", 16, "buffers sita zinazogeuza"],
+  ["4010", "hex buffer", 16, "buffers sita"],
+  ["4012", "dual 4-input NAND", 14, "NAND mbili za input 4"],
+  ["4015", "dual 4-bit shift register", 16, "shift registers mbili"],
+  ["4016", "quad bilateral switch", 14, "swichi nne za analog"],
+  ["4018", "presettable divide-by-N", 16, "divider ya N"],
+  ["4019", "quad AND-OR select", 16, "kichaguzi cha AND-OR"],
+  ["4021", "8-stage shift register", 16, "shift register ya stages 8"],
+  ["4022", "octal counter", 16, "counter ya nane"],
+  ["4023", "triple 3-input NAND", 14, "NAND tatu"],
+  ["4024", "7-stage counter", 14, "counter ya stages 7"],
+  ["4025", "triple 3-input NOR", 14, "NOR tatu"],
+  ["4027", "dual JK flip-flop", 16, "JK flip-flops mbili"],
+  ["4028", "BCD to decimal decoder", 16, "decoder ya BCD"],
+  ["4029", "up/down counter", 16, "counter ya juu/chini"],
+  ["4030", "quad XOR", 14, "XOR gates nne"],
+  ["4033", "decade counter + 7-seg", 16, "counter ya kumi yenye 7-seg"],
+  ["4035", "4-bit shift register", 16, "shift register ya bit 4"],
+  ["4041", "quad true/complement buffer", 14, "buffers nne"],
+  ["4042", "quad D latch", 16, "latch nne"],
+  ["4043", "quad NOR RS latch", 16, "RS latch nne"],
+  ["4044", "quad NAND RS latch", 16, "RS latch nne"],
+  ["4047", "monostable/astable", 14, "monostable/astable"],
+  ["4049", "hex inverting buffer", 16, "inverters sita"],
+  ["4050", "hex buffer", 16, "buffers sita"],
+  ["4052", "dual 4-channel mux", 16, "multiplexers mbili"],
+  ["4053", "triple 2-channel mux", 16, "swichi tatu za analog"],
+  ["4066", "quad bilateral switch", 14, "swichi nne za analog"],
+  ["4067", "16-channel analog mux", 24, "multiplexer ya channel 16"],
+  ["4068", "8-input NAND", 14, "NAND ya input 8"],
+  ["4069", "hex inverter", 14, "inverters sita"],
+  ["4070", "quad XOR", 14, "XOR gates nne"],
+  ["4071", "quad 2-input OR", 14, "OR gates nne"],
+  ["4072", "dual 4-input OR", 14, "OR mbili za input 4"],
+  ["4073", "triple 3-input AND", 14, "AND tatu"],
+  ["4075", "triple 3-input OR", 14, "OR tatu"],
+  ["4076", "4-bit D register", 16, "register ya bit 4"],
+  ["4077", "quad XNOR", 14, "XNOR nne"],
+  ["4078", "8-input NOR", 14, "NOR ya input 8"],
+  ["4081", "quad 2-input AND", 14, "AND gates nne"],
+  ["4082", "dual 4-input AND", 14, "AND mbili za input 4"],
+  ["4093", "quad Schmitt NAND", 14, "Schmitt NAND nne"],
+  ["4094", "8-stage shift register latched", 16, "shift register ya outputs 8"],
+  ["4098", "dual monostable", 16, "monostable mbili"],
+  ["4099", "8-bit addressable latch", 16, "latch ya bit 8"],
+  ["4502", "hex inverter tri-state", 16, "inverters sita"],
+  ["4503", "hex buffer tri-state", 16, "buffers sita"],
+  ["4510", "BCD up/down counter", 16, "counter ya BCD"],
+  ["4512", "8-channel data selector", 16, "kichaguzi cha data"],
+  ["4516", "binary up/down counter", 16, "counter ya binary"],
+  ["4518", "dual BCD counter", 16, "counters mbili za BCD"],
+  ["4520", "dual binary counter", 16, "counters mbili za binary"],
+  ["4528", "dual monostable", 16, "monostable mbili"],
+  ["4538", "dual precision monostable", 16, "monostable mbili sahihi"],
+  ["4541", "programmable timer", 14, "timer inayopangwa"],
+  ["4543", "BCD to 7-seg LCD driver", 16, "driver ya LCD ya 7-seg"],
+  ["4584", "hex Schmitt trigger", 14, "Schmitt triggers sita"],
+  ["40106", "hex Schmitt inverter", 14, "Schmitt inverters sita"],
+];
+
+export const dipPins = (n: number, vccName = "VCC", gndName = "GND") => {
+  const names = Array.from({ length: n }, (_, i) => String(i + 1));
+  names[n / 2 - 1] = gndName;
+  names[n - 1] = vccName;
+  // left: pins 1..n/2 top→bottom; right: pins n..n/2+1 top→bottom (as on the real package)
+  return { left: names.slice(0, n / 2), right: names.slice(n / 2).reverse() };
+};
 
 /* ------------------------------- the build ------------------------------- */
 
@@ -1447,101 +1612,6 @@ export function buildCatalog(api: CatalogApi) {
     );
 
   /* ----- logic ICs: 74HC / 74HCT / 74LS and CD4000 ----- */
-  const fn74: [string, string, number, string][] = [
-    ["00", "quad 2-input NAND", 14, "NAND gates nne"],
-    ["02", "quad 2-input NOR", 14, "NOR gates nne"],
-    ["04", "hex inverter", 14, "inverters sita"],
-    ["08", "quad 2-input AND", 14, "AND gates nne"],
-    ["10", "triple 3-input NAND", 14, "NAND tatu za input 3"],
-    ["11", "triple 3-input AND", 14, "AND tatu za input 3"],
-    ["14", "hex Schmitt inverter", 14, "Schmitt inverters sita"],
-    ["20", "dual 4-input NAND", 14, "NAND mbili za input 4"],
-    ["21", "dual 4-input AND", 14, "AND mbili za input 4"],
-    ["27", "triple 3-input NOR", 14, "NOR tatu za input 3"],
-    ["30", "8-input NAND", 14, "NAND ya input 8"],
-    ["32", "quad 2-input OR", 14, "OR gates nne"],
-    ["42", "BCD to decimal decoder", 16, "decoder ya BCD kwenda desimali"],
-    ["47", "BCD to 7-segment driver", 16, "driver ya 7-segment"],
-    ["73", "dual JK flip-flop", 14, "JK flip-flops mbili"],
-    ["74", "dual D flip-flop", 14, "D flip-flops mbili"],
-    ["75", "4-bit latch", 16, "latch ya bit 4"],
-    ["76", "dual JK flip-flop", 16, "JK flip-flops mbili"],
-    ["85", "4-bit magnitude comparator", 16, "comparator ya namba za bit 4"],
-    ["86", "quad XOR", 14, "XOR gates nne"],
-    ["90", "decade counter", 14, "counter ya kumi"],
-    ["93", "4-bit binary counter", 14, "counter ya binary ya bit 4"],
-    ["107", "dual JK flip-flop", 14, "JK flip-flops mbili"],
-    ["109", "dual JK flip-flop", 16, "JK flip-flops mbili"],
-    ["112", "dual JK flip-flop", 16, "JK flip-flops mbili"],
-    ["123", "dual monostable", 16, "monostable mbili"],
-    ["125", "quad tri-state buffer", 14, "buffers nne za tri-state"],
-    ["126", "quad tri-state buffer", 14, "buffers nne za tri-state"],
-    ["132", "quad Schmitt NAND", 14, "Schmitt NAND nne"],
-    ["138", "3-to-8 decoder", 16, "decoder ya 3 kwenda 8"],
-    ["139", "dual 2-to-4 decoder", 16, "decoders mbili za 2 kwenda 4"],
-    ["147", "10-to-4 priority encoder", 16, "priority encoder"],
-    ["148", "8-to-3 priority encoder", 16, "priority encoder ya 8 kwenda 3"],
-    ["151", "8-to-1 multiplexer", 16, "multiplexer ya 8 kwenda 1"],
-    ["153", "dual 4-to-1 multiplexer", 16, "multiplexers mbili za 4 kwenda 1"],
-    ["157", "quad 2-to-1 multiplexer", 16, "multiplexers nne"],
-    ["161", "4-bit sync counter", 16, "counter ya bit 4"],
-    ["163", "4-bit sync counter", 16, "counter ya bit 4 yenye reset"],
-    ["164", "8-bit SIPO shift register", 14, "shift register ya bit 8"],
-    ["165", "8-bit PISO shift register", 16, "shift register ya kusoma inputs 8"],
-    ["166", "8-bit PISO shift register", 16, "shift register ya bit 8"],
-    ["173", "4-bit D register", 16, "register ya bit 4"],
-    ["174", "hex D flip-flop", 16, "D flip-flops sita"],
-    ["175", "quad D flip-flop", 16, "D flip-flops nne"],
-    ["191", "4-bit up/down counter", 16, "counter ya juu/chini"],
-    ["193", "4-bit up/down counter", 16, "counter ya juu/chini"],
-    ["221", "dual monostable", 16, "monostable mbili"],
-    ["238", "3-to-8 decoder", 16, "decoder ya 3 kwenda 8"],
-    ["240", "octal inverting buffer", 20, "buffers nane zinazogeuza"],
-    ["241", "octal buffer", 20, "buffers nane"],
-    ["244", "octal buffer", 20, "buffers nane"],
-    ["245", "octal bus transceiver", 20, "transceiver ya bus ya bit 8"],
-    ["251", "8-to-1 mux tri-state", 16, "multiplexer ya 8 kwenda 1"],
-    ["253", "dual 4-to-1 mux", 16, "multiplexers mbili"],
-    ["257", "quad 2-to-1 mux", 16, "multiplexers nne"],
-    ["259", "8-bit addressable latch", 16, "latch ya bit 8"],
-    ["273", "octal D flip-flop", 20, "D flip-flops nane"],
-    ["280", "9-bit parity generator", 14, "kizalishaji cha parity"],
-    ["283", "4-bit binary adder", 16, "adder ya bit 4"],
-    ["299", "8-bit universal shift register", 20, "shift register ya bit 8"],
-    ["365", "hex tri-state buffer", 16, "buffers sita"],
-    ["367", "hex tri-state buffer", 16, "buffers sita"],
-    ["373", "octal transparent latch", 20, "latch nane"],
-    ["374", "octal D flip-flop", 20, "D flip-flops nane"],
-    ["377", "octal D flip-flop", 20, "D flip-flops nane zenye enable"],
-    ["390", "dual decade counter", 16, "counters mbili za kumi"],
-    ["393", "dual 4-bit counter", 14, "counters mbili za bit 4"],
-    ["540", "octal inverting buffer", 20, "buffers nane"],
-    ["541", "octal buffer", 20, "buffers nane"],
-    ["573", "octal transparent latch", 20, "latch nane"],
-    ["574", "octal D flip-flop", 20, "D flip-flops nane"],
-    ["590", "8-bit counter with register", 16, "counter ya bit 8"],
-    ["595", "8-bit shift register latched", 16, "shift register ya outputs 8"],
-    ["597", "8-bit shift register", 16, "shift register ya inputs 8"],
-    ["4017", "decade counter 10 outputs", 16, "counter ya outputs 10"],
-    ["4020", "14-stage binary counter", 16, "counter ya stages 14"],
-    ["4040", "12-stage binary counter", 16, "counter ya stages 12"],
-    ["4046", "phase-locked loop", 16, "PLL"],
-    ["4051", "8-channel analog mux", 16, "analog multiplexer ya channel 8"],
-    ["4052", "dual 4-channel analog mux", 16, "analog multiplexer mbili"],
-    ["4053", "triple 2-channel analog switch", 16, "analog switches tatu"],
-    ["4060", "14-stage counter + oscillator", 16, "counter yenye oscillator"],
-    ["4066", "quad analog switch", 14, "analog switches nne"],
-    ["4511", "BCD to 7-seg latch driver", 16, "driver ya 7-segment"],
-    ["4514", "4-to-16 decoder latched", 24, "decoder ya 4 kwenda 16"],
-    ["7266", "quad XNOR", 14, "XNOR gates nne"],
-  ];
-  const dipPins = (n: number, vccName = "VCC", gndName = "GND") => {
-    const names = Array.from({ length: n }, (_, i) => String(i + 1));
-    names[n / 2 - 1] = gndName;
-    names[n - 1] = vccName;
-    // left: pins 1..n/2 top→bottom; right: pins n..n/2+1 top→bottom (as on the real package)
-    return { left: names.slice(0, n / 2), right: names.slice(n / 2).reverse() };
-  };
   for (const [fam, famSw, famEn] of [
     ["74hc", "CMOS ya haraka (2–6V)", "high-speed CMOS (2–6V)"],
     ["74hct", "CMOS inayoendana na TTL (5V)", "TTL-compatible CMOS (5V)"],
@@ -1566,71 +1636,6 @@ export function buildCatalog(api: CatalogApi) {
         },
       );
     }
-  const cd4: [string, string, number, string][] = [
-    ["4000", "dual 3-input NOR + inverter", 14, "NOR mbili na inverter"],
-    ["4001", "quad 2-input NOR", 14, "NOR gates nne"],
-    ["4002", "dual 4-input NOR", 14, "NOR mbili za input 4"],
-    ["4007", "dual pair + inverter", 14, "jozi za MOSFET na inverter"],
-    ["4008", "4-bit full adder", 16, "full adder ya bit 4"],
-    ["4009", "hex inverting buffer", 16, "buffers sita zinazogeuza"],
-    ["4010", "hex buffer", 16, "buffers sita"],
-    ["4012", "dual 4-input NAND", 14, "NAND mbili za input 4"],
-    ["4015", "dual 4-bit shift register", 16, "shift registers mbili"],
-    ["4016", "quad bilateral switch", 14, "swichi nne za analog"],
-    ["4018", "presettable divide-by-N", 16, "divider ya N"],
-    ["4019", "quad AND-OR select", 16, "kichaguzi cha AND-OR"],
-    ["4021", "8-stage shift register", 16, "shift register ya stages 8"],
-    ["4022", "octal counter", 16, "counter ya nane"],
-    ["4023", "triple 3-input NAND", 14, "NAND tatu"],
-    ["4024", "7-stage counter", 14, "counter ya stages 7"],
-    ["4025", "triple 3-input NOR", 14, "NOR tatu"],
-    ["4027", "dual JK flip-flop", 16, "JK flip-flops mbili"],
-    ["4028", "BCD to decimal decoder", 16, "decoder ya BCD"],
-    ["4029", "up/down counter", 16, "counter ya juu/chini"],
-    ["4030", "quad XOR", 14, "XOR gates nne"],
-    ["4033", "decade counter + 7-seg", 16, "counter ya kumi yenye 7-seg"],
-    ["4035", "4-bit shift register", 16, "shift register ya bit 4"],
-    ["4041", "quad true/complement buffer", 14, "buffers nne"],
-    ["4042", "quad D latch", 16, "latch nne"],
-    ["4043", "quad NOR RS latch", 16, "RS latch nne"],
-    ["4044", "quad NAND RS latch", 16, "RS latch nne"],
-    ["4047", "monostable/astable", 14, "monostable/astable"],
-    ["4049", "hex inverting buffer", 16, "inverters sita"],
-    ["4050", "hex buffer", 16, "buffers sita"],
-    ["4052", "dual 4-channel mux", 16, "multiplexers mbili"],
-    ["4053", "triple 2-channel mux", 16, "swichi tatu za analog"],
-    ["4066", "quad bilateral switch", 14, "swichi nne za analog"],
-    ["4067", "16-channel analog mux", 24, "multiplexer ya channel 16"],
-    ["4068", "8-input NAND", 14, "NAND ya input 8"],
-    ["4069", "hex inverter", 14, "inverters sita"],
-    ["4070", "quad XOR", 14, "XOR gates nne"],
-    ["4071", "quad 2-input OR", 14, "OR gates nne"],
-    ["4072", "dual 4-input OR", 14, "OR mbili za input 4"],
-    ["4073", "triple 3-input AND", 14, "AND tatu"],
-    ["4075", "triple 3-input OR", 14, "OR tatu"],
-    ["4076", "4-bit D register", 16, "register ya bit 4"],
-    ["4077", "quad XNOR", 14, "XNOR nne"],
-    ["4078", "8-input NOR", 14, "NOR ya input 8"],
-    ["4081", "quad 2-input AND", 14, "AND gates nne"],
-    ["4082", "dual 4-input AND", 14, "AND mbili za input 4"],
-    ["4093", "quad Schmitt NAND", 14, "Schmitt NAND nne"],
-    ["4094", "8-stage shift register latched", 16, "shift register ya outputs 8"],
-    ["4098", "dual monostable", 16, "monostable mbili"],
-    ["4099", "8-bit addressable latch", 16, "latch ya bit 8"],
-    ["4502", "hex inverter tri-state", 16, "inverters sita"],
-    ["4503", "hex buffer tri-state", 16, "buffers sita"],
-    ["4510", "BCD up/down counter", 16, "counter ya BCD"],
-    ["4512", "8-channel data selector", 16, "kichaguzi cha data"],
-    ["4516", "binary up/down counter", 16, "counter ya binary"],
-    ["4518", "dual BCD counter", 16, "counters mbili za BCD"],
-    ["4520", "dual binary counter", 16, "counters mbili za binary"],
-    ["4528", "dual monostable", 16, "monostable mbili"],
-    ["4538", "dual precision monostable", 16, "monostable mbili sahihi"],
-    ["4541", "programmable timer", 14, "timer inayopangwa"],
-    ["4543", "BCD to 7-seg LCD driver", 16, "driver ya LCD ya 7-seg"],
-    ["4584", "hex Schmitt trigger", 14, "Schmitt triggers sita"],
-    ["40106", "hex Schmitt inverter", 14, "Schmitt inverters sita"],
-  ];
   for (const [num, fn, pins, sw] of cd4) {
     const { left, right } = dipPins(pins, "VDD", "VSS");
     box(
