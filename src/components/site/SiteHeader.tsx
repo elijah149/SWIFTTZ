@@ -152,6 +152,13 @@ export function SiteHeader() {
                       </span>
                     )}
                   </Link>
+                  <Link
+                    to="/my-orders"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-secondary"
+                  >
+                    <PackageSearch className="h-4 w-4" /> {t("Oda zangu")}
+                  </Link>
                   {(isStaff || isAdmin) && (
                     <Link
                       to="/teach"
@@ -299,6 +306,15 @@ export function SiteHeader() {
                         {unread}
                       </span>
                     )}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/my-orders"
+                    onClick={() => setOpen(false)}
+                    className="block rounded-lg px-3 py-3 font-medium hover:bg-secondary"
+                  >
+                    {t("Oda zangu")}
                   </Link>
                 </li>
                 {(isStaff || isAdmin) && (

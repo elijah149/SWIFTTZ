@@ -17,6 +17,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MessagesRouteImport } from './routes/messages'
+import { Route as MyOrdersRouteImport } from './routes/my-orders'
 import { Route as NetworkingRouteImport } from './routes/networking'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProjectsRouteImport } from './routes/projects'
@@ -98,6 +99,11 @@ const LoginRoute = LoginRouteImport.update({
 const MessagesRoute = MessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyOrdersRoute = MyOrdersRouteImport.update({
+  id: '/my-orders',
+  path: '/my-orders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NetworkingRoute = NetworkingRouteImport.update({
@@ -320,6 +326,7 @@ export interface FileRoutesByFullPath {
   '/library': typeof LibraryRoute
   '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
+  '/my-orders': typeof MyOrdersRoute
   '/networking': typeof NetworkingRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
@@ -371,6 +378,7 @@ export interface FileRoutesByTo {
   '/library': typeof LibraryRoute
   '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
+  '/my-orders': typeof MyOrdersRoute
   '/networking': typeof NetworkingRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
@@ -424,6 +432,7 @@ export interface FileRoutesById {
   '/library': typeof LibraryRoute
   '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
+  '/my-orders': typeof MyOrdersRoute
   '/networking': typeof NetworkingRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
@@ -478,6 +487,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/login'
     | '/messages'
+    | '/my-orders'
     | '/networking'
     | '/privacy'
     | '/projects'
@@ -529,6 +539,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/login'
     | '/messages'
+    | '/my-orders'
     | '/networking'
     | '/privacy'
     | '/projects'
@@ -581,6 +592,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/login'
     | '/messages'
+    | '/my-orders'
     | '/networking'
     | '/privacy'
     | '/projects'
@@ -634,6 +646,7 @@ export interface RootRouteChildren {
   LibraryRoute: typeof LibraryRoute
   LoginRoute: typeof LoginRoute
   MessagesRoute: typeof MessagesRoute
+  MyOrdersRoute: typeof MyOrdersRoute
   NetworkingRoute: typeof NetworkingRoute
   PrivacyRoute: typeof PrivacyRoute
   ProjectsRoute: typeof ProjectsRoute
@@ -718,6 +731,13 @@ declare module '@tanstack/react-router' {
       path: '/messages'
       fullPath: '/messages'
       preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-orders': {
+      id: '/my-orders'
+      path: '/my-orders'
+      fullPath: '/my-orders'
+      preLoaderRoute: typeof MyOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/networking': {
@@ -1066,6 +1086,7 @@ const rootRouteChildren: RootRouteChildren = {
   LibraryRoute: LibraryRoute,
   LoginRoute: LoginRoute,
   MessagesRoute: MessagesRoute,
+  MyOrdersRoute: MyOrdersRoute,
   NetworkingRoute: NetworkingRoute,
   PrivacyRoute: PrivacyRoute,
   ProjectsRoute: ProjectsRoute,
