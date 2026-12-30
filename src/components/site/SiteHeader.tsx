@@ -20,6 +20,7 @@ import { useUnreadMessages } from "@/lib/classroom";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
+import { useUnseenOrders } from "@/lib/orders";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { InstallAppButton } from "@/components/site/InstallApp";
 import { SiteSearch } from "./SiteSearch";
@@ -46,6 +47,7 @@ export function SiteHeader() {
   const { isAdmin, isStaff, dashboardPath } = useRoles();
   const unread = useUnreadMessages(!!user);
   const { t } = useI18n();
+  const unseenOrders = useUnseenOrders(user?.id);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -192,11 +194,14 @@ export function SiteHeader() {
             asChild
             variant="ghost"
             size="icon"
-            className="hidden lg:inline-flex"
-            aria-label={t("Upatikanaji wa Vifaa")}
+            className="relative"
+            aria-label={user ? t("Oda zangu") : t("Upatikanaji wa Vifaa")}
           >
-            <Link to="/sourcing">
+            <Link to={user ? "/my-orders" : "/sourcing"}>
               <PackageSearch className="h-5 w-5" />
+              {unseenOrders && (
+                <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-background" />
+              )}
             </Link>
           </Button>
           <Button

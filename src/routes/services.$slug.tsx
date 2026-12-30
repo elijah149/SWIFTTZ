@@ -1,3 +1,4 @@
+import { ORDERS_EVENT } from "@/lib/orders";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
@@ -278,6 +279,7 @@ function RequestForm({ service }: { service: ServiceRow }) {
     }
     form.reset();
     setSent(true);
+    window.dispatchEvent(new Event(ORDERS_EVENT));
     toast.success(t("Ombi limetumwa! Tutawasiliana nawe hivi karibuni."));
   }
 

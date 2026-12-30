@@ -125,6 +125,7 @@ export const dictB: Record<string, string> = {
   // RoleGate
   "Huna ruhusa": "No permission",
   "Huna ruhusa ya kufikia ukurasa huu.": "You do not have permission to access this page.",
+  Oda: "Order",
   "Oda zangu": "My orders",
   "Oda zangu — SwiftTech Tz": "My orders — SwiftTech Tz",
   "Ingia ili uone oda zako.": "Log in to see your orders.",

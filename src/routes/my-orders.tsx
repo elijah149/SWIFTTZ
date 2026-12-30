@@ -4,18 +4,9 @@ import { PackageSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { rpc } from "@/lib/classroom";
+import { db } from "@/lib/db";
+import { markSeen, readSeen, type Order } from "@/lib/orders";
 import { tStatic, useI18n } from "@/lib/i18n";
-
-type Order = {
-  id: string;
-  service_title: string;
-  request_type: "service" | "quote";
-  message: string;
-  budget: string | null;
-  timeline: string | null;
-  status: "new" | "handled";
-  created_at: string;
-};
 
 export const Route = createFileRoute("/my-orders")({
   head: () => ({
@@ -29,13 +20,33 @@ function MyOrdersPage() {
   const { user, loading } = useAuth();
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [fresh, setFresh] = useState<string[]>([]);
+  const [titles, setTitles] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    void db
+      .from("services")
+      .select("title, title_en")
+      .then(({ data }) => {
+        const rows = (data ?? []) as { title: string; title_en: string | null }[];
+        setTitles(Object.fromEntries(rows.map((r) => [r.title, r.title_en || r.title])));
+      });
+  }, []);
 
   const load = useCallback(async () => {
     setFailed(false);
     const { data, error } = await rpc<Order[]>("my_orders");
     if (error) setFailed(true);
-    else setOrders(data ?? []);
-  }, []);
+    else {
+      const list = data ?? [];
+      if (user) {
+        const seen = readSeen(user.id);
+        setFresh(list.filter((o) => seen[o.id] !== o.status).map((o) => o.id));
+        markSeen(user.id, list);
+      }
+      setOrders(list);
+    }
+  }, [user]);
 
   useEffect(() => {
     setOrders(null);
@@ -78,10 +89,25 @@ function MyOrdersPage() {
       ) : (
         <>
           <ul className="my-6 space-y-4">
-            {orders.map((o) => (
+            {orders.map((o, i) => (
               <li key={o.id} className="rounded-2xl border border-border bg-card p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h2 className="font-semibold">{t(o.service_title)}</h2>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                      {t("Oda")} #{orders.length - i}
+                      {fresh.includes(o.id) && (
+                        <span
+                          className="ml-2 inline-block h-2 w-2 rounded-full bg-red-500"
+                          aria-label={t("mpya")}
+                        />
+                      )}
+                    </p>
+                    <h2 className="mt-1 font-semibold">
+                      {language === "en"
+                        ? (titles[o.service_title] ?? t(o.service_title))
+                        : o.service_title}
+                    </h2>
+                  </div>
                   <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold">
                     {o.status === "handled" ? t("Imeshughulikiwa") : t("Imepokelewa")}
                   </span>
