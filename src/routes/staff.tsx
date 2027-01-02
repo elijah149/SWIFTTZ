@@ -4,10 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { RoleGate } from "@/components/auth/RoleGate";
 import { tStatic, useI18n } from "@/lib/i18n";
-import { Link } from "@tanstack/react-router";
-import { useAuth } from "@/lib/auth";
-import { useTeachingCourses, useTeachingTeams } from "@/lib/classroom";
-import { TeachingCourseGrid, TeachingTeamGrid } from "@/components/classroom/TeachingCourseGrid";
+import { StaffWorkspace } from "@/components/classroom/StaffWorkspace";
 
 export const Route = createFileRoute("/staff")({
   head: () => ({
@@ -33,9 +30,6 @@ type InquiryRow = {
 
 function StaffDashboard() {
   const { t, language } = useI18n();
-  const { user } = useAuth();
-  const { courses: teaching } = useTeachingCourses(!!user);
-  const { teams } = useTeachingTeams(!!user);
   const [inquiries, setInquiries] = useState<InquiryRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -58,21 +52,7 @@ function StaffDashboard() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       <h1 className="font-display text-3xl font-bold">{t("Dashibodi ya Wafanyakazi")}</h1>
-      <section className="mt-8">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-display text-xl font-semibold">{t("Kozi ninazofundisha")}</h2>
-          <Link to="/messages" className="text-sm font-medium text-primary hover:underline">
-            {t("Fungua ujumbe")} →
-          </Link>
-        </div>
-        <TeachingCourseGrid courses={teaching} hasTeams={(teams?.length ?? 0) > 0} />
-        {teams && teams.length > 0 && (
-          <>
-            <h2 className="mt-10 font-display text-xl font-semibold">{t("Timu ninazoongoza")}</h2>
-            <TeachingTeamGrid teams={teams} />
-          </>
-        )}
-      </section>
+      <StaffWorkspace />
       <h2 className="mt-12 font-display text-xl font-semibold">{t("Maombi ya mawasiliano")}</h2>
       <p className="mt-1 text-muted-foreground">
         {t("Maombi yaliyotumwa kwenye ukurasa wa mawasiliano.")}

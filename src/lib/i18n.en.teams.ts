@@ -148,4 +148,18 @@ export const dictTeams: Record<string, string> = {
     "Making computer and mobile games (Unity, Godot).",
   "Kugeuza mradi kuwa biashara: wazo, soko, pitch na ufadhili.":
     "Turning a project into a business: idea, market, pitch and funding.",
+  "Eneo langu la kazi": "My workspace",
+  "Kozi na timu ulizopangiwa, pamoja na jukumu lako kwenye kila moja.":
+    "Your assigned courses and teams, with your role in each.",
+  "Unasimamia ratiba, matangazo na maendeleo ya darasa au timu.":
+    "You oversee the schedule, announcements and progress of the class or team.",
+  "Unafundisha, unapanga vipindi na kujibu maswali.":
+    "You teach, schedule sessions and answer questions.",
+  "Unamsaidia mwalimu kufuatilia wanafunzi na maswali.":
+    "You help the instructor follow up on students and questions.",
+  "Timu zangu": "My teams",
+  "Ratiba inayofuata": "Coming up",
+  "Imeshindikana kupakia timu. Onyesha ukurasa upya.": "Could not load teams. Refresh the page.",
+  "Bado hujapangiwa timu. Admin anakupanga kwenye Admin → Team Updates.":
+    "You have no team yet. An admin assigns you under Admin → Team Updates.",
 };

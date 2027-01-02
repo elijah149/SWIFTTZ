@@ -312,18 +312,20 @@ export function useTeamTeachers(interestId: string | undefined) {
 
 export function useTeachingTeams(enabled: boolean) {
   const [teams, setTeams] = useState<TeachingTeam[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
     if (!enabled) {
       setTeams([]);
       return;
     }
-    const { data } = await rpc<TeachingTeam[]>("my_teaching_teams");
+    const { data, error } = await rpc<TeachingTeam[]>("my_teaching_teams");
+    setFailed(!!error);
     setTeams(data ?? []);
   }, [enabled]);
   useEffect(() => {
     void load();
   }, [load]);
-  return { teams, reload: load };
+  return { teams, failed, reload: load };
 }
 
 /** Is the signed-in user a teacher of the course (or an admin)? */
