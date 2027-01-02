@@ -102,3 +102,27 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("message", (event) => {
   if (event.data === "skip-waiting") self.skipWaiting();
 });
+
+// Daily study reminders.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data?.json() ?? {};
+  } catch {
+    // keep the defaults
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "SwiftTech Tz", {
+      body: data.body || "Your lesson is waiting.",
+      icon: "/icons/icon-192.png",
+      tag: "daily-reminder",
+      data: { url: data.url || "/academy" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/academy", self.location.origin).href;
+  event.waitUntil(self.clients.openWindow(url));
+});

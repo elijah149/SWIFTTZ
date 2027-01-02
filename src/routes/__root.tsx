@@ -21,6 +21,8 @@ import { registerServiceWorker } from "@/lib/pwa";
 import { BackToTop, RouteProgress, SkipLink } from "@/components/site/SiteChrome";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth";
+import { ReminderSetup } from "@/components/site/ReminderSetup";
+import { DailyWelcome } from "@/components/site/DailyWelcome";
 import { I18nProvider, tStatic, useI18n } from "@/lib/i18n";
 
 function NotFoundComponent() {
@@ -243,6 +245,8 @@ function RootComponent() {
           {isAdmin ? null : <InstallBanner />}
         </div>
         <Toaster />
+        <DailyWelcome />
+        <ReminderSetup />
       </AuthProvider>
     </QueryClientProvider>
   );

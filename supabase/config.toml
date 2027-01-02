@@ -46,3 +46,6 @@ enable_signup = true
 # No real email server locally, so accounts work immediately after sign-up.
 enable_confirmations = false
 double_confirm_changes = false
+
+[functions.daily-reminder]
+verify_jwt = false
